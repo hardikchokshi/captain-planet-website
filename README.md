@@ -15,7 +15,7 @@ Open `index.html` in a browser to preview it.
 - [ ] Replace the sample products in `products.js`, then set `sample: false`
 - [ ] Confirm which items are microwave safe with the supplier
 - [ ] Confirm the offers in `index.html`: no minimum order for home packs, business samples, volume pricing
-- [ ] Turn on hosting, then make the `og:image` address in `index.html` a full web address
+- [ ] If a custom domain is added, update the web addresses in the `<head>` of `index.html`
 
 ## Hosting on GitHub Pages
 
