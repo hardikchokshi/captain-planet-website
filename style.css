@@ -118,3 +118,4 @@ nav{flex:none}.logo svg{flex:none}#menu,button,a{-webkit-tap-highlight-color:tra
 #list #sum span{flex:1}
 #grid .size{font-size:15px;opacity:.85}
 @media(max-width:600px){#grid .size{font-size:14px}}
+.buy b .ask{font-size:19px}

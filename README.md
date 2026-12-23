@@ -14,6 +14,7 @@ Open `index.html` in a browser to preview it.
 
 - [x] Add the real products and retail prices
 - [x] Bagasse items are microwave safe, per the manufacturer's website
+- [ ] Set the price and pack size for the 4 oz and 6 oz bowls (they show "Ask for price" until then)
 - [ ] Get PFAS and compostability certificates for the items sold
 - [ ] Confirm the 8 × 8 clamshell case count and the thali plate size; the manufacturer's sources disagree, so both are hidden
 - [x] Ripple cups are paper, per the supplier catalog
