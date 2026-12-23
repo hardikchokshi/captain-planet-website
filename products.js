@@ -16,15 +16,13 @@ const SITE = {
 // drawing:       plate, three, tray, thali, bowl, cup, box (square) or longbox
 // scale:         how large the drawing appears (about 0.7 to 1.1)
 // microwaveSafe: true only if your supplier confirms it for that item
-// tile:          'big' or 'wide' gives a larger tile in the full range.
-//                With 16 products, one big and one wide tile fill the grid evenly.
 // id:            any short unique name
 const PRODUCTS = [
-  { id: 'p9', name: '9 in round plate', use: 'Everyday meals and buffets', type: 'plate', size: 'About 8.9 in across, 0.8 in deep', perPack: 50, perCase: 500, price: 6.49, drawing: 'plate', scale: 0.95, microwaveSafe: true, tile: 'big' },
+  { id: 'p9', name: '9 in round plate', use: 'Everyday meals and buffets', type: 'plate', size: 'About 8.9 in across, 0.8 in deep', perPack: 50, perCase: 500, price: 6.49, drawing: 'plate', scale: 0.95, microwaveSafe: true },
   { id: 'p10', name: '10 in round plate', use: 'Full dinners', type: 'plate', size: 'About 9.8 in across, 0.7 in deep', perPack: 50, perCase: 500, price: 7.49, drawing: 'plate', scale: 1.05, microwaveSafe: true },
   { id: 'p10c', name: '10 in 3-compartment plate', use: 'Keeps mains and sides apart', type: 'plate', size: 'About 10 in across, 0.9 in deep', perPack: 50, perCase: 500, price: 6.99, drawing: 'three', scale: 1.02, microwaveSafe: true },
   { id: 'tray5', name: '5-compartment meal tray', use: 'Schools, cafeterias and catering', type: 'plate', size: 'About 11 × 8.5 in, 1.4 in deep', perPack: 50, perCase: 500, price: 9.99, drawing: 'tray', scale: 1, microwaveSafe: true },
-  { id: 'thali9', name: '9-compartment thali plate', use: 'A full thali on one plate', type: 'plate', size: '', perPack: 50, perCase: 200, price: 29.99, drawing: 'thali', scale: 1.08, microwaveSafe: true, tile: 'wide' },
+  { id: 'thali9', name: '9-compartment thali plate', use: 'A full thali on one plate', type: 'plate', size: '', perPack: 50, perCase: 200, price: 29.99, drawing: 'thali', scale: 1.08, microwaveSafe: true },
   { id: 'b4', name: '4 oz bowl', use: 'Dips, chutneys and tastings', type: 'bowl', size: '', perPack: 0, perCase: 0, price: 0, drawing: 'bowl', scale: 0.62, microwaveSafe: true },
   { id: 'b6', name: '6 oz bowl', use: 'Desserts and small sides', type: 'bowl', size: 'About 4.5 in across, 2 in deep', perPack: 0, perCase: 1000, price: 0, drawing: 'bowl', scale: 0.72, microwaveSafe: true },
   { id: 'b8', name: '8 oz bowl', use: 'Sides, snacks and salads', type: 'bowl', size: 'About 5.5 in across, 1.2 in deep', perPack: 100, perCase: 1000, price: 7.49, drawing: 'bowl', scale: 0.8, microwaveSafe: true },
