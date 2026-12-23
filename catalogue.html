@@ -1,35 +1,5 @@
-<!doctype html><html lang="en" data-theme="light"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Captain Planet LLC | Retail catalogue</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css">
-<style>/* style.css supplies the site header. The rules below keep this page's own look. */
-body{background:#f6faf6}[aria-current]{text-decoration:underline;text-underline-offset:5px}
-.catalogue{box-sizing:content-box;max-width:800px;margin:4% auto;padding:18px;color:#124438;font:16px/1.5 system-ui}
-.catalogue h1,.catalogue h2{letter-spacing:normal;text-transform:none;line-height:1.5}.catalogue h1{font:bold 38px Georgia;margin:10px 0}.catalogue h2{font:bold 21px/1.5 system-ui;margin:24px 0 6px}
-.catalogue article{background:white;display:flex;justify-content:space-between;padding:12px;gap:10px;border-bottom:1px solid #dde9dd}.catalogue small{display:block;color:#52665c}
-.catalogue p{max-width:none;margin:16px 0}.catalogue a{display:inline-block;color:white;background:#11604e;padding:10px 18px;border-radius:8px;text-decoration:none}.catalogue b{white-space:nowrap}
-@media(max-width:850px){.catalogue{margin-inline:0}}</style>
-<header><a class="logo" href="index.html"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#e3ee55"/><path d="M7 23C7 12 13 7 24 6c0 11-6 16-17 17z" fill="#0f5132"/><path d="M7 23 18 12" stroke="#e3ee55" stroke-width="2"/></svg>Captain Planet LLC</a>
-<nav aria-label="Main"><button id="menu" type="button" aria-expanded="false" aria-controls="links" aria-label="Menu"><svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><path d="M1 2h20M1 8h20M1 14h20" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"/></svg></button><div id="links"><a href="index.html#range">Products</a><a href="catalogue.html" aria-current="page">Catalogue</a><a href="index.html#made">How it’s made</a><a href="index.html#compare">Compare</a><a href="index.html#wholesale">Wholesale</a><a href="index.html#questions">Questions</a></div><a class="go" href="index.html#order">Order</a></nav></header>
-<div class="catalogue"><h1>Retail catalogue</h1>Canton, Michigan · Serving Greater Detroit
-<main></main><p>Prices exclude applicable taxes. Contact us for availability and delivery options.</p><a id="order">Ask about an order on WhatsApp</a></div>
-<script src="products.js"></script>
-<script>
-const labels={plate:'Plates',bowl:'Bowls',cup:'Cups',clam:'Clamshells'};
-const products=PRODUCTS.filter(p=>p.price>0 && p.perPack>0).map(p=>({category:labels[p.type],name:p.name,pieces:p.perPack,priceCents:Math.round(p.price*100)}));
-document.getElementById('order').href='https://wa.me/'+SITE.phone.replace(/\D/g,'');
-const main=document.querySelector('main');
-function add(parent,tag,text){const el=document.createElement(tag);el.textContent=text;parent.append(el);return el}
-const usd=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
-for(const category of new Set(products.map(p=>p.category))){
- add(main,'h2',category);
- for(const p of products.filter(p=>p.category===category)){
- const row=add(main,'article','');
- add(add(row,'div',p.name),'small',p.pieces+' pieces per pack');
- add(row,'b',usd.format(p.priceCents/100));
- }}
-// phone menu, same behaviour as the home page
-const btn=document.getElementById('menu'),links=document.getElementById('links');
-const menu=o=>{btn.setAttribute('aria-expanded',o);links.classList.toggle('open',o)};
-btn.onclick=()=>menu(btn.getAttribute('aria-expanded')!='true');
-document.addEventListener('click',e=>{if(!e.target.closest('nav'))menu(false)});
-document.addEventListener('keydown',e=>{if(e.key=='Escape'&&links.classList.contains('open')){menu(false);btn.focus()}});
-</script></html>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Captain Planet LLC</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><link rel="canonical" href="https://hardikchokshi.github.io/captain-planet-website/">
+<meta http-equiv="refresh" content="0; url=index.html#range"></head>
+<body><p>Our products and prices are on the <a href="index.html#range">home page</a>.</p></body></html>

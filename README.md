@@ -4,7 +4,7 @@ Static website for Captain Planet LLC: bagasse plates, bowls and clamshells, plu
 
 - `products.js`: contact details and products. This is the only file to edit for everyday changes.
 - `index.html`: page text and sections
-- `catalogue.html`: price list, built from `products.js`. Items without a price or pack size are left out. Its header is a copy of the one in `index.html`, so change menu links in both.
+- `catalogue.html`: sends old catalogue links to the products on the home page
 - `site.js`: product tiles, order list, comparison table and the "Who we supply" lists
 - `style.css`: design
 - `fonts/`: self-hosted fonts and their licenses

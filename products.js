@@ -4,7 +4,8 @@
 // ---------------------------------------------------------------
 const SITE = {
   email: 'captainplanetllc.mi@gmail.com',
-  phone: '+1 (734) 772-3655'
+  phone: '+1 (734) 772-3655',
+  whatsapp: true, // false hides the "Send on WhatsApp" button
 };
 
 // type:          plate, bowl, cup or clam
