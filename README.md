@@ -1,6 +1,6 @@
 # captain-planet-website
 
-Static website for Captain Planet LLC: bagasse plates, bowls and takeout containers. There is no build step.
+Static website for Captain Planet LLC: bagasse plates, bowls, cups and clamshells. There is no build step.
 
 - `products.js`: contact details and products. This is the only file to edit for everyday changes.
 - `index.html`: page text and sections
@@ -14,7 +14,7 @@ Open `index.html` in a browser to preview it.
 
 - [x] Add the real products and retail prices
 - [ ] Confirm which items are microwave safe with the supplier
-- [ ] Confirm whether the ripple cups are microwave safe or compostable; the site makes neither claim
+- [ ] Confirm with the supplier whether the ripple cups are microwave safe, and whether they have a lining that affects composting
 - [ ] If a custom domain is added, update the web addresses in the `<head>` of `index.html`
 
 ## Hosting on GitHub Pages
