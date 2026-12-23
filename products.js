@@ -9,7 +9,7 @@ const SITE = {
 
 // type:          plate, bowl, cup or clam
 // size:          outside size, shown under the description. Leave '' to hide it.
-// perCase:       pieces in a full case, shown to business buyers
+// perCase:       pieces in a full case, shown to business buyers. Use 0 to hide it.
 // price:         retail price for one pack, before tax
 // drawing:       plate, three, tray, thali, bowl, cup, box (square) or longbox
 // scale:         how large the drawing appears (about 0.7 to 1.1)
@@ -22,14 +22,14 @@ const PRODUCTS = [
   { id: 'p10', name: '10 in round plate', use: 'Full dinners', type: 'plate', size: 'About 9.8 in across, 0.7 in deep', perPack: 50, perCase: 500, price: 7.49, drawing: 'plate', scale: 1.05, microwaveSafe: true },
   { id: 'p10c', name: '10 in 3-compartment plate', use: 'Keeps mains and sides apart', type: 'plate', size: 'About 10 in across, 0.9 in deep', perPack: 50, perCase: 500, price: 6.99, drawing: 'three', scale: 1.02, microwaveSafe: true },
   { id: 'tray5', name: '5-compartment meal tray', use: 'Schools, cafeterias and catering', type: 'plate', size: 'About 11 × 8.5 in, 1.4 in deep', perPack: 50, perCase: 500, price: 9.99, drawing: 'tray', scale: 1, microwaveSafe: true },
-  { id: 'thali9', name: '9-compartment thali plate', use: 'A full thali on one plate', type: 'plate', size: 'About 11.4 in across, 1.2 in deep', perPack: 50, perCase: 200, price: 29.99, drawing: 'thali', scale: 1.08, microwaveSafe: true, tile: 'wide' },
-  { id: 'b8', name: '8 oz bowl', use: 'Sides, dips and desserts', type: 'bowl', size: '', perPack: 100, perCase: 1000, price: 7.49, drawing: 'bowl', scale: 0.8, microwaveSafe: true },
+  { id: 'thali9', name: '9-compartment thali plate', use: 'A full thali on one plate', type: 'plate', size: '', perPack: 50, perCase: 200, price: 29.99, drawing: 'thali', scale: 1.08, microwaveSafe: true, tile: 'wide' },
+  { id: 'b8', name: '8 oz bowl', use: 'Sides, dips and desserts', type: 'bowl', size: 'About 5.5 in across, 1.2 in deep', perPack: 100, perCase: 1000, price: 7.49, drawing: 'bowl', scale: 0.8, microwaveSafe: true },
   { id: 'b12', name: '12 oz bowl', use: 'Soup, cereal and curries', type: 'bowl', size: 'About 5.9 in across, 1.5 in deep', perPack: 100, perCase: 1000, price: 9.49, drawing: 'bowl', scale: 0.98, microwaveSafe: true },
   { id: 'cup8', name: '8 oz ripple cup', use: 'Paper cup for tea and small coffees', type: 'cup', size: 'About 3.1 in wide, 3.6 in tall', perPack: 100, perCase: 500, price: 9.99, drawing: 'cup', scale: 0.76, microwaveSafe: false },
   { id: 'cup12', name: '12 oz ripple cup', use: 'Paper cup for everyday coffee', type: 'cup', size: 'About 3.5 in wide, 4.3 in tall', perPack: 100, perCase: 500, price: 11.99, drawing: 'cup', scale: 0.9, microwaveSafe: false },
   { id: 'cup16', name: '16 oz ripple cup', use: 'Paper cup for large hot drinks', type: 'cup', size: 'About 3.5 in wide, 5.4 in tall', perPack: 100, perCase: 500, price: 13.99, drawing: 'cup', scale: 1.04, microwaveSafe: false, tile: 'wide' },
   { id: 'c66', name: '6 × 6 in clamshell', use: 'Burgers and snacks', type: 'clam', size: 'About 6 in wide, 1.7 in deep', perPack: 50, perCase: 500, price: 10.99, drawing: 'box', scale: 0.78, microwaveSafe: true },
   { id: 'c69', name: '6 × 9 in clamshell', use: 'Sandwiches, wraps and fries', type: 'clam', size: 'About 9.4 × 5.7 in, 1.6 in deep', perPack: 50, perCase: 250, price: 16.99, drawing: 'longbox', scale: 1, microwaveSafe: true, tile: 'wide' },
-  { id: 'c88', name: '8 × 8 in clamshell', use: 'Full meals to go', type: 'clam', size: 'About 8.1 × 8.1 in, 1.8 in deep', perPack: 50, perCase: 200, price: 17.99, drawing: 'box', scale: 0.98, microwaveSafe: true },
+  { id: 'c88', name: '8 × 8 in clamshell', use: 'Full meals to go', type: 'clam', size: 'About 8.1 × 8.1 in, 1.8 in deep', perPack: 50, perCase: 0, price: 17.99, drawing: 'box', scale: 0.98, microwaveSafe: true },
   { id: 'c99', name: '9 × 9 in clamshell', use: 'Large meals to go', type: 'clam', size: 'About 9 × 9 in, 2 in deep', perPack: 50, perCase: 200, price: 19.49, drawing: 'box', scale: 1.1, microwaveSafe: true }
 ];

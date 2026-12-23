@@ -13,7 +13,9 @@ Open `index.html` in a browser to preview it.
 ## Before launch
 
 - [x] Add the real products and retail prices
-- [ ] Get written microwave-safe confirmation for the trays, bowls and clamshells (the catalog shows the symbol on the plate pages)
+- [x] Bagasse items are microwave safe, per the manufacturer's website
+- [ ] Get PFAS and compostability certificates for the items sold
+- [ ] Confirm the 8 × 8 clamshell case count and the thali plate size; the manufacturer's sources disagree, so both are hidden
 - [x] Ripple cups are paper, per the supplier catalog
 - [ ] If a custom domain is added, update the web addresses in the `<head>` of `index.html`
 
