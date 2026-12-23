@@ -1,17 +1,19 @@
 {
-const {email:EMAIL,phone:PHONE,sample}=SITE,items=PRODUCTS.map(p=>({id:p.id,k:p.type,d:p.drawing,s:p.scale,mw:p.microwaveSafe,n:p.name,u:p.use,home:p.perPack,trade:p.perCase}));
+const {email:EMAIL,phone:PHONE}=SITE,items=PRODUCTS.map(p=>({id:p.id,k:p.type,d:p.drawing,s:p.scale,mw:p.microwaveSafe,n:p.name,u:p.use,per:p.perPack,cents:Math.round(p.price*100),tile:p.tile||''}));
+const usd=c=>(c/100).toLocaleString('en-US',{style:'currency',currency:'USD'});
 const $=i=>document.getElementById(i),F=['name','contact','place','extra'];
-const cats=[['all','All products'],['plate','Plates'],['bowl','Bowls'],['clam','Clamshells'],['tray','Trays']];
-const cmp=[['Made from','Fibre left over from pressing sugarcane','Polystyrene, a plastic made from oil and gas','Wood fibre, often with a thin plastic lining'],
+const cats=[['all','All products'],['plate','Plates'],['bowl','Bowls'],['cup','Cups'],['clam','Clamshells']];
+const cmp=[['Made from','Fiber left over from pressing sugarcane','Polystyrene, a plastic made from oil and gas','Wood fiber, often with a thin plastic lining'],
 ['Hot food','Commonly used for hot meals','Can soften with very hot or oily food','Depends on the lining'],
 ['Microwave','Microwave safe for reheating','Only if the label says so','Only if the label says so'],
-['After use','Commercial compost, where fibre tableware is accepted','Landfill in most places','The lining often rules out paper recycling and compost'],
+['After use','Commercial compost, where fiber tableware is accepted','Landfill in most places','The lining often rules out paper recycling and compost'],
 ['Local rules','Some cities ask for certified compostable items','Banned for food service in several US states','Rules vary by city']];
-const who=[['Restaurants and takeaways','Hinged boxes for full meals, plus bowls for sides and soups.','clam3',['c8','c9','b32'],'trade'],
-['Caterers and events','Section plates and dinner plates for buffets and big crowds.','three',['p10','p9','b12'],'trade'],
-['Cafes and food trucks','Quick-serve sizes for sandwiches, snacks and desserts.','clam',['c9','p6','b12'],'trade'],
-['Schools and canteens','Trays that keep each part of a meal in its own place.','tray',['t5','b12'],'trade'],
-['Homes and parties','Small packs for birthdays, picnics and camping trips.','plate',['p9','p6','b12'],'home']];
+const who=[['Restaurants and takeout','Hinged boxes for full meals, plus bowls for sides and soups.','box',['c88','c99','b12'],'trade'],
+['Caterers and events','Compartment plates and dinner plates for buffets and big crowds.','three',['p10c','p10','b8'],'trade'],
+['Indian restaurants and weddings','A nine-compartment plate that holds a whole thali.','thali',['thali9','b8','cup8'],'trade'],
+['Cafes and food trucks','Hot cups, plus boxes for sandwiches and snacks.','cup',['cup12','cup16','c69'],'trade'],
+['Schools and cafeterias','Trays that keep each part of a meal in its own place.','tray',['tray5','b8'],'trade'],
+['Homes and parties','Packs for birthdays, picnics and camping trips.','plate',['p9','b12','cup8'],'home']];
 let st={mode:'home',kind:'all',list:{}};
 const P='#fffaf0',S='#d8d0b4',M='#ece5cf',sh='#10281a';
 const rr=(x,y,w,h,r,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
@@ -20,12 +22,14 @@ const art={
 plate:`<circle cx="107" cy="109" r="76" fill="${sh}" opacity=".25"/><circle cx="100" cy="100" r="76" fill="${P}"/><circle cx="100" cy="100" r="55" fill="${S}"/><circle cx="102" cy="102" r="53" fill="${M}"/>`,
 three:`<circle cx="107" cy="109" r="78" fill="${sh}" opacity=".25"/><circle cx="100" cy="100" r="78" fill="${P}"/><g fill="${M}" stroke="${S}" stroke-width="3" stroke-linejoin="round"><path d="M36 95A64 64 0 0 1 164 95z"/><path d="M36 106H95V164A64 64 0 0 1 36 106z"/><path d="M105 106H164A64 64 0 0 1 105 164z"/></g>`,
 bowl:`<ellipse cx="106" cy="152" rx="66" ry="11" fill="${sh}" opacity=".25"/><path d="M26 82Q34 150 78 152h44q44-2 52-70z" fill="${P}"/><path d="M112 152h10q44-2 52-70h-20q-6 54-42 70z" fill="${S}"/><ellipse cx="100" cy="82" rx="74" ry="20" fill="${P}"/><ellipse cx="100" cy="84" rx="65" ry="15" fill="${S}"/><ellipse cx="102" cy="87" rx="58" ry="11" fill="${M}"/>`,
-clam:rr(35,27,144,162,12,'#10281a40')+rr(28,18,144,80,12,P)+rr(28,102,144,80,12,P)+rr(36,94,128,12,2,S)+well(40,29,120,57)+well(40,113,120,57),
-clam3:rr(41,19,132,172,12,'#10281a40')+rr(34,10,132,84,12,P)+rr(34,98,132,84,12,P)+rr(42,90,116,12,2,S)+well(45,21,110,61)+well(45,109,110,30,8)+well(45,144,52,28,8)+well(103,144,52,28,8),
+longbox:rr(35,27,144,162,12,'#10281a40')+rr(28,18,144,80,12,P)+rr(28,102,144,80,12,P)+rr(36,94,128,12,2,S)+well(40,29,120,57)+well(40,113,120,57),
+box:rr(63,19,88,172,12,'#10281a40')+rr(56,10,88,86,12,P)+rr(56,100,88,86,12,P)+rr(63,92,74,12,2,S)+well(67,21,66,62)+well(67,113,66,62),
+thali:rr(17,35,180,146,16,'#10281a40')+rr(10,26,180,146,16,P)+[20,62,104,146].map(x=>well(x,36,35,34,8)).join('')+well(20,78,46,46,8)+well(73,78,54,46,8)+well(134,78,47,46,8)+well(20,132,76,31,8)+well(104,132,77,31,8),
+cup:`<ellipse cx="108" cy="181" rx="44" ry="8" fill="${sh}" opacity=".25"/><path d="M50 30h100L136 172q-1 9-10 9H74q-9 0-10-9z" fill="#c99a62"/><path d="M118 30h32L136 172q-1 9-10 9h-20z" fill="#a87a45"/>`+[62,75,88,101,114,127,139].map(x=>`<path d="M${x} 36 ${100+(x-100)*.72} 176" stroke="#8d6232" stroke-width="2.500" opacity=".55"/>`).join('')+`<ellipse cx="100" cy="30" rx="54" ry="12" fill="${P}"/><ellipse cx="100" cy="31" rx="46" ry="8" fill="${S}"/>`,
 tray:rr(21,43,172,130,14,'#10281a40')+rr(14,34,172,130,14,P)+well(26,46,44,46)+well(77,46,44,46)+well(128,46,46,46)+well(26,99,88,53)+well(121,99,53,53)};
 const pic=i=>`<svg viewBox="0 0 200 200" aria-hidden="true"><g class="a"><g transform="translate(100 100) scale(${i.s}) translate(-100 -100)">${art[i.d]}</g></g></svg>`;
-const unit=n=>(st.mode=='home'?'pack':'case')+(n==1?'':'s');
-function peek(k){const a=k=='all'?['plate','bowl','clam','tray']:[k=='plate'?'three':k];$('peek').className='n'+a.length;$('peek').innerHTML=a.map(d=>pic({d,s:.92})).join('')}
+const unit=n=>n==1?'pack':'packs';
+function peek(k){const a=k=='all'?['plate','bowl','cup','box']:[{plate:'thali',clam:'longbox'}[k]||k];$('peek').className='n'+a.length;$('peek').innerHTML=a.map(d=>pic({d,s:.92})).join('')}
 $('kind').innerHTML=cats.map(([v,t])=>`<button data-v="${v}" id="k-${v}">${t}<span>${items.filter(i=>v=='all'||i.k==v).length}</span></button>`).join('');
 for(const e of['pointerover','focusin'])$('kind').addEventListener(e,x=>{const b=x.target.closest('button');if(b)peek(b.dataset.v)});
 $('kind').addEventListener('pointerleave',()=>peek(st.kind));
@@ -36,19 +40,20 @@ function grid(){
  if(!cats.some(c=>c[0]==st.kind))st.kind='all';
  for(const g of['mode','kind'])for(const b of $(g).children)b.setAttribute('aria-pressed',b.dataset.v==st[g]);
  peek(st.kind);const few=st.kind!='all',sel=items.filter(i=>!few||i.k==st.kind);
- $('grid').className=few?'few':'';$('grid').style.setProperty('--n',sel.length);
- $('grid').innerHTML=sel.map(i=>{const q=st.list[i.id];return`<article class="${few?'':i.id=='p9'?'big':i.id=='c9'?'wide':''}"><h3>${i.n}</h3><p>${i.u}</p>${i.mw?'<p class="mw"><svg width="24" height="18" viewBox="0 0 24 18" aria-hidden="true"><rect x="1" y="1" width="22" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 7q2-2.500 4 0t4 0M5 12q2-2.500 4 0t4 0M18 5v8" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>Microwave safe</p>':''}${pic(i)}<div class="buy"><b>${i[st.mode].toLocaleString('en-US')} per ${unit(1)}</b>${q?`<div class="step"><button id="less-${i.id}" data-id="${i.id}" data-n="-1" aria-label="One ${unit(1)} fewer, ${i.n}">−</button><span>${q}</span><button id="add-${i.id}" data-id="${i.id}" data-n="1" aria-label="One ${unit(1)} more, ${i.n}">+</button></div>`:`<button class="btn" id="add-${i.id}" data-id="${i.id}" data-n="1" aria-label="Add ${i.n}">Add</button>`}</div></article>`}).join('')}
+ $('grid').className=few?'few n'+sel.length:'';$('grid').style.setProperty('--n',sel.length);
+ $('grid').innerHTML=sel.map(i=>{const q=st.list[i.id];return`<article class="${few?'':i.tile+(i.d=='longbox'?' turn':'')}"><h3>${i.n}</h3><p>${i.u}</p>${i.mw?'<p class="mw"><svg width="24" height="18" viewBox="0 0 24 18" aria-hidden="true"><rect x="1" y="1" width="22" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 7q2-2.500 4 0t4 0M5 12q2-2.500 4 0t4 0M18 5v8" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>Microwave safe</p>':''}${pic(i)}<div class="buy"><b>${st.mode=='home'?`<strong>${usd(i.cents)}</strong>`:''}${i.per} per pack</b>${q?`<div class="step"><button id="less-${i.id}" data-id="${i.id}" data-n="-1" aria-label="One ${unit(1)} fewer, ${i.n}">−</button><span>${q}</span><button id="add-${i.id}" data-id="${i.id}" data-n="1" aria-label="One ${unit(1)} more, ${i.n}">+</button></div>`:`<button class="btn" id="add-${i.id}" data-id="${i.id}" data-n="1" aria-label="Add ${i.n}">Add</button>`}</div></article>`}).join('')}
+const sum=()=>items.reduce((t,i)=>t+i.cents*(st.list[i.id]||0),0);
 function list(){
  const on=items.filter(i=>st.list[i.id]);
- $('list').innerHTML=on.length?on.map(i=>`<div><span>${i.n}</span><input type="number" min="1" max="9999" id="q-${i.id}" data-id="${i.id}" value="${st.list[i.id]}" aria-label="Number of ${unit(2)}, ${i.n}">${unit(st.list[i.id])}<button type="button" data-x="${i.id}" aria-label="Remove ${i.n}">Remove</button></div>`).join(''):'<p>Nothing added yet. <a href="#range">Pick from the range</a>, or just write to us below.</p>'}
+ $('list').innerHTML=on.length?on.map(i=>`<div><span>${i.n}</span><input type="number" min="1" max="9999" id="q-${i.id}" data-id="${i.id}" value="${st.list[i.id]}" aria-label="Number of ${unit(2)}, ${i.n}">${unit(st.list[i.id])}${st.mode=='home'?`<b>${usd(i.cents*st.list[i.id])}</b>`:''}<button type="button" data-x="${i.id}" aria-label="Remove ${i.n}">Remove</button></div>`).join('')+(st.mode=='home'?`<p id="sum"><span>Subtotal before tax</span><b>${usd(sum())}</b></p>`:'<p>We’ll reply with a price for this quantity.</p>'):'<p>Nothing added yet. <a href="#range">Pick from the range</a>, or just write to us below.</p>'}
 function msg(){
  const c=Object.keys(st.list).length;$('count').textContent=c?`Order (${c})`:'Order';
  const on=items.filter(i=>st.list[i.id]),v=i=>$(i).value.trim();
- $('msg').value=['Hello Captain Planet LLC,','',on.length?`I’d like a ${st.mode=='home'?'price':'wholesale quote'} for:`:'I have a question about your products.',...on.map(i=>`- ${i.n}: ${st.list[i.id]} ${unit(st.list[i.id])} (${(st.list[i.id]*i[st.mode]).toLocaleString('en-US')} pieces)`),'',v('place')&&'Deliver to: '+v('place'),v('extra'),v('name')&&'Name: '+v('name'),v('contact')&&'Contact: '+v('contact')].filter((x,n,a)=>x||n==1||(n>2&&x===''&&a[n-1]?.startsWith('- '))).join('\n');
+ $('msg').value=['Hello Captain Planet LLC,','',on.length?st.mode=='home'?'I’d like to order:':'I’d like a wholesale quote for:':'I have a question about your products.',...on.map(i=>`- ${i.n}: ${st.list[i.id]} ${unit(st.list[i.id])} (${(st.list[i.id]*i.per).toLocaleString('en-US')} pieces)${st.mode=='home'?', '+usd(i.cents*st.list[i.id]):''}`),on.length&&st.mode=='home'&&`Subtotal before tax: ${usd(sum())}`,'',v('place')&&'Deliver to: '+v('place'),v('extra'),v('name')&&'Name: '+v('name'),v('contact')&&'Contact: '+v('contact')].filter((x,n,a)=>x||n==1||(n>2&&x===''&&/^(- |Subtotal)/.test(a[n-1]||''))).join('\n');
  $('say').textContent='';save();
- if(EMAIL)$('mail').href=`mailto:${EMAIL}?subject=${encodeURIComponent('Order enquiry')}&body=${encodeURIComponent($('msg').value)}`}
+ if(EMAIL)$('mail').href=`mailto:${EMAIL}?subject=${encodeURIComponent('Order inquiry')}&body=${encodeURIComponent($('msg').value)}`}
 const all=()=>{grid();list();msg()};
-const KEY='captain-planet-order';
+const KEY='captain-planet-order-2';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({mode:st.mode,list:st.list}))}catch{}};
 const load=()=>{try{const o=JSON.parse(localStorage.getItem(KEY));if(!o)return;if(o.mode=='trade')st.mode='trade';for(const p of items){const q=Math.floor(o.list?.[p.id]);if(q>0)st.list[p.id]=Math.min(q,9999)}}catch{}};
 for(const g of['mode','kind'])$(g).onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(v){st[g]=v;all()}};
@@ -64,7 +69,6 @@ $('mail').hidden=!EMAIL;
 const links=[EMAIL&&['mailto:'+EMAIL,EMAIL],PHONE&&['tel:'+PHONE.replace(/[^+\d]/g,''),PHONE]].filter(Boolean);
 for(const box of[$('reach'),$('foot')]){box.replaceChildren(...links.map(([h,t])=>{const a=document.createElement('a');a.href=h;a.textContent=t;return a}))}
 if(!links.length)$('reach').textContent='Email and phone will appear here before launch.';
-$('sample').hidden=!sample;
 const menu=o=>{$('menu').setAttribute('aria-expanded',o);$('links').classList.toggle('open',o)};
 $('menu').onclick=()=>menu($('menu').getAttribute('aria-expanded')!='true');
 $('links').addEventListener('click',()=>menu(false));
