@@ -65,6 +65,11 @@ const links=[EMAIL&&['mailto:'+EMAIL,EMAIL],PHONE&&['tel:'+PHONE.replace(/[^+\d]
 for(const box of[$('reach'),$('foot')]){box.replaceChildren(...links.map(([h,t])=>{const a=document.createElement('a');a.href=h;a.textContent=t;return a}))}
 if(!links.length)$('reach').textContent='Email and phone will appear here before launch.';
 $('sample').hidden=!sample;
+const menu=o=>{$('menu').setAttribute('aria-expanded',o);$('links').classList.toggle('open',o)};
+$('menu').onclick=()=>menu($('menu').getAttribute('aria-expanded')!='true');
+$('links').addEventListener('click',()=>menu(false));
+document.addEventListener('click',e=>{if(!e.target.closest('nav'))menu(false)});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('links').classList.contains('open')){menu(false);$('menu').focus()}});
 // hero drawing
 const leaf=(x,y,w,h,c)=>`<path d="M${x} ${y}Q${x+w*.45} ${y-h} ${x+w} ${y+h*.35} ${x+w*.5} ${y-h*.45} ${x} ${y+14}z" fill="${c}"/>`;
 $('far').innerHTML=[-290,-190,-90,20,130,235,590,700,790,900,1010,1090].map((x,n)=>{const y=170+n%3*45;return`<rect x="${x}" y="${y}" width="13" height="350"/>`+leaf(x+6,y+8,100,80,'#2f7d4c')+leaf(x+6,y+8,-100,86,'#2f7d4c')+leaf(x+6,y+70,n%2?90:-90,60,'#2f7d4c')}).join('');
