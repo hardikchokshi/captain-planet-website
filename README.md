@@ -17,7 +17,8 @@ Open `index.html` in a browser to preview it.
 - [x] Bagasse items are microwave safe, per the manufacturer's website
 - [ ] Set the price and pack size for the 4 oz and 6 oz bowls (they show "Ask for price" until then)
 - [ ] Get PFAS and compostability certificates for the items sold
-- [ ] Confirm the 8 × 8 clamshell case count and the thali plate size; the manufacturer's sources disagree, so both are hidden
+- [ ] Confirm the thali plate width; the manufacturer's sources disagree, so it is hidden
+- [ ] Measure the clamshells, which come from a different maker than the plates and bowls, and confirm they are microwave safe and PFAS-free
 - [x] Ripple cups are paper, per the supplier catalog
 - [ ] If a custom domain is added, update the web addresses in the `<head>` of `index.html`
 
