@@ -5,7 +5,7 @@ const $=i=>document.getElementById(i),F=['name','contact','place','extra'];
 const cats=[['all','All products'],['plate','Plates'],['bowl','Bowls'],['cup','Cups'],['clam','Clamshells']];
 const cmp=[['Made from','Fiber left over from pressing sugarcane','Polystyrene, a plastic made from oil and gas','Wood fiber, often with a thin plastic lining'],
 ['Hot food','Commonly used for hot meals','Can soften with very hot or oily food','Depends on the lining'],
-['Microwave','Microwave safe for reheating','Only if the label says so','Only if the label says so'],
+['Microwave','Fine for reheating when marked microwave safe','Only if the label says so','Only if the label says so'],
 ['After use','Commercial compost, where fiber tableware is accepted','Landfill in most places','The lining often rules out paper recycling and compost'],
 ['Local rules','Some cities ask for certified compostable items','Banned for food service in several US states','Rules vary by city']];
 const who=[['Restaurants and takeout','Hinged boxes for full meals, plus bowls for sides and soups.','box',['c88','c99','b12'],'trade'],

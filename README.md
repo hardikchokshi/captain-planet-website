@@ -14,7 +14,7 @@ Open `index.html` in a browser to preview it.
 ## Before launch
 
 - [x] Add the real products and retail prices
-- [x] Bagasse items are microwave safe, per the manufacturer's website
+- [x] Plates, trays and bowls are microwave safe, per the manufacturer's website. Clamshells are not confirmed, so they carry no label.
 - [ ] Set the price and pack size for the 4 oz and 6 oz bowls (they show "Ask for price" until then)
 - [ ] Get PFAS and compostability certificates for the items sold
 - [ ] Confirm the thali plate width; the manufacturer's sources disagree, so it is hidden

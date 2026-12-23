@@ -32,8 +32,8 @@ const PRODUCTS = [
   { id: 'cup8', name: '8 oz ripple cup', use: 'Paper cup for tea and small coffees', type: 'cup', size: 'About 3.1 in wide, 3.6 in tall', perPack: 100, perCase: 500, price: 9.99, drawing: 'cup', scale: 0.76, microwaveSafe: false },
   { id: 'cup12', name: '12 oz ripple cup', use: 'Paper cup for everyday coffee', type: 'cup', size: 'About 3.5 in wide, 4.3 in tall', perPack: 100, perCase: 500, price: 11.99, drawing: 'cup', scale: 0.9, microwaveSafe: false },
   { id: 'cup16', name: '16 oz ripple cup', use: 'Paper cup for large hot drinks', type: 'cup', size: 'About 3.5 in wide, 5.4 in tall', perPack: 100, perCase: 500, price: 13.99, drawing: 'cup', scale: 1.04, microwaveSafe: false },
-  { id: 'c66', name: '6 × 6 in clamshell', use: 'Burgers and snacks', type: 'clam', size: '', perPack: 50, perCase: 500, price: 10.99, drawing: 'box', scale: 0.78, microwaveSafe: true },
-  { id: 'c69', name: '6 × 9 in clamshell', use: 'Sandwiches, wraps and fries', type: 'clam', size: '', perPack: 50, perCase: 200, price: 16.99, drawing: 'longbox', scale: 1, microwaveSafe: true },
-  { id: 'c88', name: '8 × 8 in clamshell', use: 'Full meals to go', type: 'clam', size: '', perPack: 50, perCase: 200, price: 17.99, drawing: 'box', scale: 0.98, microwaveSafe: true },
-  { id: 'c99', name: '9 × 9 in clamshell', use: 'Large meals to go', type: 'clam', size: '', perPack: 50, perCase: 200, price: 19.49, drawing: 'box', scale: 1.1, microwaveSafe: true }
+  { id: 'c66', name: '6 × 6 in clamshell', use: 'Burgers and snacks', type: 'clam', size: '', perPack: 50, perCase: 500, price: 10.99, drawing: 'box', scale: 0.78, microwaveSafe: false },
+  { id: 'c69', name: '6 × 9 in clamshell', use: 'Sandwiches, wraps and fries', type: 'clam', size: '', perPack: 50, perCase: 200, price: 16.99, drawing: 'longbox', scale: 1, microwaveSafe: false },
+  { id: 'c88', name: '8 × 8 in clamshell', use: 'Full meals to go', type: 'clam', size: '', perPack: 50, perCase: 200, price: 17.99, drawing: 'box', scale: 0.98, microwaveSafe: false },
+  { id: 'c99', name: '9 × 9 in clamshell', use: 'Large meals to go', type: 'clam', size: '', perPack: 50, perCase: 200, price: 19.49, drawing: 'box', scale: 1.1, microwaveSafe: false }
 ];
