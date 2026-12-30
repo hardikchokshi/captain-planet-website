@@ -148,3 +148,13 @@ nav{flex:none}.logo img{flex:none}.logo span{transform:translateY(-1px)}#menu,bu
 header{padding-left:6px}
 @media(max-width:430px){header{padding-left:6px}.logo img{width:47px;height:auto}nav .go{padding-top:1px}}
 @media(max-width:374px){header{padding-left:8px}.logo img{width:25px}nav .go{padding-top:2px}}
+
+/* Single-product pages */
+.item{background:var(--leaf);color:#fff;margin:-62px var(--m) 0;border-radius:clamp(28px,3.4vw,48px);padding:clamp(108px,10vw,150px) calc(var(--g) - var(--m)) clamp(36px,5vw,72px);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px clamp(32px,6vw,88px);align-items:center}
+.item>div{display:grid;gap:22px}.item h1{font-size:clamp(38px,5.4vw,76px)}.item p{font-size:clamp(17px,1.5vw,20px)}
+.cost strong{font:700 clamp(34px,4vw,48px)/1 'Funnel Display',sans-serif;margin-right:6px}#gone{font-weight:600}
+.item figure{margin:0;text-align:center}.item figure svg{width:100%;max-width:460px;display:block;margin:0 auto}.item figcaption{font-size:14px}
+.plain{width:100%;max-width:760px;border-collapse:collapse;margin-top:32px;text-align:left}.plain th,.plain td{padding:16px 16px 16px 0;border-bottom:1px solid var(--line)}.plain thead th{border-bottom:2px solid var(--ink)}
+.more{display:flex;flex-wrap:wrap;gap:24px 48px;align-items:center;justify-content:space-between;margin-bottom:var(--m)}.more .btn{background:#10281a;color:#fff}.more .btn:hover{background:#254a34}
+#grid h4 a{text-underline-offset:3px}
+@media(max-width:760px){.item{grid-template-columns:minmax(0,1fr)}.item figure svg{max-width:280px}}
