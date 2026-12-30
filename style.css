@@ -119,3 +119,9 @@ nav{flex:none}.logo svg{flex:none}#menu,button,a{-webkit-tap-highlight-color:tra
 @media(max-width:600px){#grid .size{font-size:14px}}
 .buy b .ask{font-size:19px}
 #grid section+section{margin-top:44px}#grid section>h3{font-size:clamp(24px,2.4vw,32px);font-weight:700;letter-spacing:-.02em;margin-bottom:16px}
+/* product photos: edge to edge at the top of the card */
+#grid .few:has(.photo){grid-auto-rows:auto}#grid .few:has(.photo) article>svg{flex:1 0 150px;height:150px}
+#grid .photo{order:-1;display:block;width:calc(100% + 44px);max-width:none;height:auto;aspect-ratio:4/3;object-fit:cover;margin:-22px -22px 14px}
+#grid article:has(.photo) .buy{margin-top:auto;padding-top:8px}
+@media(max-width:600px){#grid .photo{width:calc(100% + 32px);margin:-16px -16px 10px}}
+@media(max-width:374px){#grid .photo{width:calc(100% + 28px);margin:-16px -14px 10px}}

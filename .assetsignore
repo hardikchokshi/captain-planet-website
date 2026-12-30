@@ -7,4 +7,5 @@ node_modules
 .gitignore
 .nojekyll
 README.md
+tools
 wrangler.jsonc

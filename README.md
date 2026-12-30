@@ -7,6 +7,7 @@ Static website for Captain Planet LLC: bagasse plates, bowls and clamshells, plu
 - `catalogue.html`: sends old catalogue links to the products on the home page
 - `site.js`: product tiles, order list, comparison table and the "Who we supply" lists
 - `style.css`: design
+- `photos/`: real product photos, two sizes each. `python3 tools/photo.py <picture> <product id>` makes them; then add `photo: true` to that product in `products.js`. Products without it show a drawing.
 - `fonts/`: self-hosted fonts and their licenses
 
 Open `index.html` in a browser to preview it.

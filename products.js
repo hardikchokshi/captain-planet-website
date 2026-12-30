@@ -14,6 +14,8 @@ const SITE = {
 // price:         retail price for one pack, before tax. Use 0 to show "Ask for price".
 // perPack:       pieces in a pack. Use 0 to hide it.
 // drawing:       plate, three, tray, thali, bowl, cup, box (square) or longbox
+// photo:         true once photos/<id>.webp and photos/<id>-600.webp exist (see tools/photo.py).
+//                Leave it out to show the drawing.
 // scale:         how large the drawing appears (about 0.7 to 1.1)
 // microwaveSafe: true only if your supplier confirms it for that item
 // id:            any short unique name
