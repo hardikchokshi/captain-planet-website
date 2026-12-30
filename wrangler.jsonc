@@ -3,7 +3,7 @@
   // Must match the Worker's name in the Cloudflare dashboard.
   "name": "captainplanetllc",
   "compatibility_date": "2026-12-29",
-  // Answers /api/stock and /api/order. Everything else is a file.
+  // Answers /api/stock, /api/order and /api/message. Everything else is a file.
   "main": "worker.mjs",
   "assets": {
     "directory": "./",
@@ -13,12 +13,17 @@
   },
   // Private link to the inventory app. Publish the inventory app's ShopOrders before this file, or publishing fails.
   "services": [{ "binding": "ORDERS", "service": "captain-planet-operations", "entrypoint": "ShopOrders" }],
-  // Requests one visitor can make each minute.
+  // Sends customer messages to the business inbox, and nowhere else. The domain must be set up under Email Sending in
+  // Cloudflare, and this address verified there, before this is published.
+  "send_email": [{ "name": "EMAIL", "destination_address": "captainplanetllc.mi@gmail.com" }],
+  // Requests one visitor can make each minute (MESSAGE_CAP: all visitors together).
   "ratelimits": [
     { "name": "STOCK_LIMIT", "namespace_id": "7001", "simple": { "limit": 40, "period": 60 } },
-    { "name": "ORDER_LIMIT", "namespace_id": "7002", "simple": { "limit": 6, "period": 60 } }
+    { "name": "ORDER_LIMIT", "namespace_id": "7002", "simple": { "limit": 6, "period": 60 } },
+    { "name": "MESSAGE_LIMIT", "namespace_id": "7003", "simple": { "limit": 3, "period": 60 } },
+    { "name": "MESSAGE_CAP", "namespace_id": "7004", "simple": { "limit": 20, "period": 60 } }
   ],
   // Lets Cloudflare build a preview for each pull request. Left empty on purpose: a preview must not
-  // reach the real inventory, so ordering there falls back to WhatsApp and email.
+  // reach the real inventory, so ordering there falls back to a message. Previews don’t send email either.
   "previews": {}
 }

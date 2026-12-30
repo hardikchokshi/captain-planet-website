@@ -142,7 +142,7 @@ nav{flex:none}.logo img{flex:none}.logo span{transform:translateY(-1px)}#menu,bu
 .buy .off{font-weight:600}#list .off span{font-weight:600}
 /* Payment steps: on a phone or tablet the bank's app is on the same screen, so sending comes first and the code last. */
 .slip figure{margin:0}.onphone{display:none}#copyto{min-height:44px;padding:0 16px;margin-left:4px;border:2px solid #10281a;border-radius:99px;background:none;color:#10281a;font:600 16px Figtree,sans-serif;cursor:pointer}.slip li strong{overflow-wrap:anywhere}
-@media(pointer:coarse){.ondesk{display:none!important}.onphone{display:inline}.slip figure{order:1}.slip figcaption{display:block;margin-top:6px}}
+@media(pointer:coarse){.ondesk{display:none}.onphone{display:inline}.slip figure{order:1}.slip figcaption{display:block;margin-top:6px}}
 
 /* Header: the round symbol sits in the left end the way the Order button sits in the right end */
 header{padding-left:6px}

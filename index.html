@@ -97,12 +97,12 @@ if(/\.github\.io$/.test(location.hostname))location.replace('https://captainplan
 <div class="pair"><label>Your name<input id="name" autocomplete="name"></label><label><span id="reachme">Phone number</span><input id="contact" autocomplete="tel"></label></div>
 <div class="seg" id="how" role="group" aria-label="Delivery or pickup"><button type="button" data-v="">Delivery</button><button type="button" data-v="1" id="pick"></button></div>
 <div class="pair" id="where"><label>Delivery ZIP code<input id="zip" inputmode="numeric" autocomplete="postal-code" maxlength="10" aria-describedby="check"></label><label>Street address and city<input id="place" autocomplete="street-address" maxlength="160"></label></div>
-<label>Anything else?<textarea id="extra" rows="3"></textarea></label></form>
+<label>Anything else?<textarea id="extra" rows="3" maxlength="1000"></textarea></label><input id="trap" name="trap" tabindex="-1" autocomplete="off" aria-hidden="true" hidden></form>
 <div class="out"><dl id="total" hidden></dl>
 <p id="check" role="status"></p><button class="btn" id="instead" type="button" hidden></button>
 <div id="buy" hidden><button class="btn" id="send" type="button">Place order</button><p id="then"></p></div>
 <div id="talk"><p id="oops" role="alert" hidden>We couldn’t place your order online just now. Send it to us as a message instead, and we’ll confirm it. Please don’t pay yet.</p><label>Your message<textarea id="msg" rows="13" readonly></textarea></label>
-<div class="row"><a class="btn" id="wa" target="_blank" rel="noopener" hidden>Send on WhatsApp</a><a class="btn line ondesk" id="gmail" target="_blank" rel="noopener" hidden>Open in Gmail</a><a class="btn line" id="mail" hidden><span class="onphone">Open in email</span><span class="ondesk">Other email app</span></a><button class="btn line" id="copy" type="button">Copy message</button></div>
+<div class="row"><a class="btn" id="wa" target="_blank" rel="noopener" hidden>Send on WhatsApp</a><button class="btn line" id="mail" type="button">Send email</button><button class="btn line" id="copy" type="button">Copy message</button></div>
 <p id="say" role="status"></p></div><p id="reach"></p></div></div>
 <div id="done" tabindex="-1" hidden></div></section>
 </main>
