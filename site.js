@@ -1,20 +1,20 @@
 {
 const {email:EMAIL,phone:PHONE}=SITE,items=PRODUCTS.map(p=>({id:p.id,k:p.type,d:p.drawing,s:p.scale,mw:p.microwaveSafe,n:p.name,u:p.use,per:p.perPack,cents:Math.round(p.price*100),size:p.size,box:p.perCase}));
 const usd=c=>(c/100).toLocaleString('en-US',{style:'currency',currency:'USD'});
-const $=i=>document.getElementById(i),F=['name','contact','place','extra'];
+const $=i=>document.getElementById(i);
 const cats=[['all','All products'],['plate','Plates'],['bowl','Bowls'],['cup','Cups'],['clam','Clamshells']];
 const cmp=[['Made from','Fiber left over from pressing sugarcane','Polystyrene, a plastic made from oil and gas','Wood fiber, often with a thin plastic lining'],
 ['Hot food','Commonly used for hot meals','Can soften with very hot or oily food','Depends on the lining'],
 ['Microwave','Fine for reheating when marked microwave safe','Only if the label says so','Only if the label says so'],
 ['After use','Commercial compost, where fiber tableware is accepted','Landfill in most places','The lining often rules out paper recycling and compost'],
 ['Local rules','Some cities ask for certified compostable items','Banned for food service in several US states','Rules vary by city']];
-const who=[['Restaurants and takeout','Hinged boxes for full meals, plus bowls for sides and soups.','box',['c88','c99','b12'],'trade'],
-['Caterers and events','Compartment plates and dinner plates for buffets and big crowds.','three',['p10c','p10','b8'],'trade'],
-['Indian restaurants and weddings','A nine-compartment plate that holds a whole thali.','thali',['thali9','b8','cup8'],'trade'],
-['Cafes and food trucks','Hot cups, plus boxes for sandwiches and snacks.','cup',['cup12','cup16','c69'],'trade'],
-['Schools and cafeterias','Trays that keep each part of a meal in its own place.','tray',['tray5','b8'],'trade'],
-['Homes and parties','Packs for birthdays, picnics and camping trips.','plate',['p9','b12','cup8'],'home']];
-let st={mode:'home',kind:'all',list:{}};
+const who=[['Restaurants and takeout','Hinged boxes for full meals, plus bowls for sides and soups.','box',['c88','c99','b12']],
+['Caterers and events','Compartment plates and dinner plates for buffets and big crowds.','three',['p10c','p10','b8']],
+['Indian restaurants and weddings','A nine-compartment plate that holds a whole thali.','thali',['thali9','b8','cup8']],
+['Cafes and food trucks','Hot cups, plus boxes for sandwiches and snacks.','cup',['cup12','cup16','c69']],
+['Schools and cafeterias','Trays that keep each part of a meal in its own place.','tray',['tray5','b8']],
+['Homes and parties','Packs for birthdays, picnics and camping trips.','plate',['p9','b12','cup8']]];
+let st={mode:'home',kind:'all'};
 const P='#fffaf0',S='#d8d0b4',M='#ece5cf',sh='#10281a';
 const rr=(x,y,w,h,r,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
 const well=(x,y,w,h,r=10)=>rr(x,y,w,h,r,S)+rr(x+3,y+4,w-3,h-4,r-1,M);
@@ -28,47 +28,26 @@ thali:`<circle cx="108" cy="110" r="86" fill="${sh}" opacity=".25"/><circle cx="
 cup:`<ellipse cx="108" cy="181" rx="44" ry="8" fill="${sh}" opacity=".25"/><path d="M50 30h100L136 172q-1 9-10 9H74q-9 0-10-9z" fill="#c99a62"/><path d="M118 30h32L136 172q-1 9-10 9h-20z" fill="#a87a45"/>`+[62,75,88,101,114,127,139].map(x=>`<path d="M${x} 36 ${100+(x-100)*.72} 176" stroke="#8d6232" stroke-width="2.500" opacity=".55"/>`).join('')+`<ellipse cx="100" cy="30" rx="54" ry="12" fill="${P}"/><ellipse cx="100" cy="31" rx="46" ry="8" fill="${S}"/>`,
 tray:rr(21,43,172,130,14,'#10281a40')+rr(14,34,172,130,14,P)+well(26,46,44,46)+well(77,46,44,46)+well(128,46,46,46)+well(26,99,88,53)+well(121,99,53,53)};
 const pic=i=>`<svg viewBox="0 0 200 200" aria-hidden="true"><g class="a"><g transform="translate(100 100) scale(${i.s}) translate(-100 -100)">${art[i.d]}</g></g></svg>`;
-const unit=n=>n==1?'pack':'packs';
 function peek(k){const a=k=='all'?['plate','bowl','cup','box']:[{plate:'thali',clam:'longbox'}[k]||k];$('peek').className='n'+a.length;$('peek').innerHTML=a.map(d=>pic({d,s:.92})).join('')}
 $('kind').innerHTML=cats.map(([v,t])=>`<button data-v="${v}" id="k-${v}">${t}<span>${items.filter(i=>v=='all'||i.k==v).length}</span></button>`).join('');
 for(const e of['pointerover','focusin'])$('kind').addEventListener(e,x=>{const b=x.target.closest('button');if(b)peek(b.dataset.v)});
 $('kind').addEventListener('pointerleave',()=>peek(st.kind));
 $('cmp').tBodies[0].innerHTML=cmp.map(([h,a,b,c])=>`<tr><th scope="row">${h}</th><td class="us" data-l="Bagasse">${a}</td><td data-l="Foam">${b}</td><td data-l="Lined paper plates">${c}</td></tr>`).join('');
-$('who').innerHTML=who.map(([h,t,d],n)=>`<article>${pic({d,s:.85})}<div><h3>${h}</h3><p>${t}</p><button data-w="${n}" aria-label="Start a list for ${h}">Start this list</button></div></article>`).join('');
-$('who').onclick=e=>{const w=who[e.target.dataset.w];if(!w)return;st.mode=w[4];w[3].filter(i=>items.some(p=>p.id==i)).forEach(i=>st.list[i]??=1);all();$('order').scrollIntoView()};
+$('who').innerHTML=who.map(([h,t,d,ids])=>`<article>${pic({d,s:.85})}<div><h3>${h}</h3><p>${t}</p><p class="picks">${ids.map(i=>items.find(p=>p.id==i)?.n).filter(Boolean).join(', ')}</p></div></article>`).join('');
 function grid(){
  if(!cats.some(c=>c[0]==st.kind))st.kind='all';
  for(const g of['mode','kind'])for(const b of $(g).children)b.setAttribute('aria-pressed',b.dataset.v==st[g]);
  peek(st.kind);const all=st.kind=='all',sets=cats.slice(1).filter(c=>all||c[0]==st.kind).map(([k,n])=>[n,items.filter(i=>i.k==k)]).filter(s=>s[1].length);
  $('grid').innerHTML=sets.map(([n,sel])=>`<section>${all?`<h3>${n}</h3>`:''}<div class="few n${sel.length}" style="--n:${Math.min(sel.length,4)}">${sel.map(card).join('')}</div></section>`).join('')}
-const card=i=>{const q=st.list[i.id];return`<article><h4>${i.n}</h4><p>${i.u}</p>${i.size?`<p class="size">${i.size}</p>`:''}${i.mw?'<p class="mw"><svg width="24" height="18" viewBox="0 0 24 18" aria-hidden="true"><rect x="1" y="1" width="22" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 7q2-2.500 4 0t4 0M5 12q2-2.500 4 0t4 0M18 5v8" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>Microwave safe</p>':''}${pic(i)}<div class="buy"><b>${st.mode=='home'?`<strong${i.cents?'':' class="ask"'}>${i.cents?usd(i.cents):'Ask for price'}</strong>`:''}${i.per?i.per+' per pack':st.mode=='trade'?'Ask for pack size':''}${st.mode=='trade'&&i.box?`<br>${i.box.toLocaleString('en-US')} per case`:''}</b>${q?`<div class="step"><button id="less-${i.id}" data-id="${i.id}" data-n="-1" aria-label="One ${unit(1)} fewer, ${i.n}">−</button><span>${q}</span><button id="add-${i.id}" data-id="${i.id}" data-n="1" aria-label="One ${unit(1)} more, ${i.n}">+</button></div>`:`<button class="btn" id="add-${i.id}" data-id="${i.id}" data-n="1" aria-label="Add ${i.n}">Add</button>`}</div></article>`};
-const sum=()=>items.reduce((t,i)=>t+i.cents*(st.list[i.id]||0),0);
-const ask=()=>items.some(i=>st.list[i.id]&&!i.cents);
-function list(){
- const on=items.filter(i=>st.list[i.id]);
- $('list').innerHTML=on.length?on.map(i=>`<div><span>${i.n}</span><input type="number" min="1" max="9999" id="q-${i.id}" data-id="${i.id}" value="${st.list[i.id]}" aria-label="Number of ${unit(2)}, ${i.n}">${unit(st.list[i.id])}${st.mode=='home'?`<b>${i.cents?usd(i.cents*st.list[i.id]):'Ask'}</b>`:''}<button type="button" data-x="${i.id}" aria-label="Remove ${i.n}">Remove</button></div>`).join('')+(st.mode=='home'?`<p id="sum"><span>Subtotal before tax${ask()?', without items to be priced':''}</span><b>${usd(sum())}</b></p>`:'<p>We’ll reply with a price for this quantity.</p>'):'<p>Nothing added yet. <a href="#range">Pick from the range</a>, or just write to us below.</p>'}
+const card=i=>`<article><h4>${i.n}</h4><p>${i.u}</p>${i.size?`<p class="size">${i.size}</p>`:''}${i.mw?'<p class="mw"><svg width="24" height="18" viewBox="0 0 24 18" aria-hidden="true"><rect x="1" y="1" width="22" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 7q2-2.500 4 0t4 0M5 12q2-2.500 4 0t4 0M18 5v8" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>Microwave safe</p>':''}${pic(i)}<div class="buy"><b>${st.mode=='home'?`<strong${i.cents?'':' class="ask"'}>${i.cents?usd(i.cents):'Ask for price'}</strong>`:''}${i.per?i.per+' per pack':st.mode=='trade'?'Ask for pack size':''}${st.mode=='trade'&&i.box?`<br>${i.box.toLocaleString('en-US')} per case`:''}</b></div></article>`;
 const WA=SITE.whatsapp&&PHONE?PHONE.replace(/\D/g,''):'';
-function msg(){
- const c=Object.keys(st.list).length;$('count').textContent=c?`Order (${c})`:'Order';
- const on=items.filter(i=>st.list[i.id]),v=i=>$(i).value.trim();
- $('msg').value=['Hello Captain Planet LLC,','',on.length?st.mode=='home'?'I’d like to order:':'I’d like a wholesale quote for:':'I have a question about your products.',...on.map(i=>`- ${i.n}: ${st.list[i.id]} ${unit(st.list[i.id])}${i.per?` (${(st.list[i.id]*i.per).toLocaleString('en-US')} pieces)`:''}${st.mode=='home'?', '+(i.cents?usd(i.cents*st.list[i.id]):'please send price'):''}`),on.length&&st.mode=='home'&&`Subtotal before tax: ${usd(sum())}${ask()?' (without items to be priced)':''}`,'',v('place')&&'Deliver to: '+v('place'),v('extra'),v('name')&&'Name: '+v('name'),v('contact')&&'Contact: '+v('contact')].filter((x,n,a)=>x||n==1||(n>2&&x===''&&/^(- |Subtotal)/.test(a[n-1]||''))).join('\n');
- $('say').textContent='';save();
- if(WA)$('wa').href=`https://wa.me/${WA}?text=${encodeURIComponent($('msg').value)}`;
- if(EMAIL)$('mail').href=`mailto:${EMAIL}?subject=${encodeURIComponent('Order inquiry')}&body=${encodeURIComponent($('msg').value)}`}
-const all=()=>{grid();list();msg()};
-const KEY='captain-planet-order-2';
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({mode:st.mode,list:st.list}))}catch{}};
-const load=()=>{try{const o=JSON.parse(localStorage.getItem(KEY));if(!o)return;if(o.mode=='trade')st.mode='trade';for(const p of items){const q=Math.floor(o.list?.[p.id]);if(q>0)st.list[p.id]=Math.min(q,9999)}}catch{}};
-for(const g of['mode','kind'])$(g).onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(v){st[g]=v;all()}};
-$('grid').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;const i=b.dataset.id,q=(st.list[i]||0)+ +b.dataset.n;q>0?st.list[i]=Math.min(q,9999):delete st.list[i];all();($(b.id)||$('add-'+i)).focus()};
-$('list').addEventListener('input',e=>{st.list[e.target.dataset.id]=Math.min(9999,Math.max(1,Math.floor(+e.target.value)||1));msg()});
-$('list').addEventListener('change',list);
-$('list').onclick=e=>{const x=e.target.dataset.x;if(x){delete st.list[x];all()}};
-$('form').onsubmit=e=>e.preventDefault();
-F.forEach(f=>$(f).addEventListener('input',msg));
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{st.mode=b.dataset.go;all();$('range').scrollIntoView()});
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('msg').value);$('say').textContent='Copied. Paste it into an email or text to us.'}catch{$('msg').select();$('say').textContent='Message selected. Press Ctrl+C or Cmd+C to copy it.'}};
+for(const g of['mode','kind'])$(g).onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(v){st[g]=v;grid()}};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{st.mode=b.dataset.go;grid();$('range').scrollIntoView()});
+const HI='Hello Captain Planet LLC, I have a question about your products.';
+if(WA)$('wa').href=`https://wa.me/${WA}?text=${encodeURIComponent(HI)}`;
+if(EMAIL)$('mail').href=`mailto:${EMAIL}?subject=${encodeURIComponent('Product question')}&body=${encodeURIComponent(HI)}`;
 $('mail').hidden=!EMAIL;$('wa').hidden=!WA;
+try{localStorage.removeItem('captain-planet-order-2')}catch{} // lists saved while online ordering was on
 const links=[EMAIL&&['mailto:'+EMAIL,EMAIL],PHONE&&['tel:'+PHONE.replace(/[^+\d]/g,''),PHONE]].filter(Boolean);
 for(const box of[$('reach'),$('foot')]){box.replaceChildren(...links.map(([h,t])=>{const a=document.createElement('a');a.href=h;a.textContent=t;return a}))}
 if(!links.length)$('reach').textContent='Email and phone will appear here before launch.';
@@ -85,7 +64,5 @@ const bowl=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M-104 0Q-94 84-3
 const box=y=>`<g transform="translate(925 ${y})"><path d="M-118 0H118L104 44Q102 52 92 52H-92Q-102 52-104 44z" fill="url(#pu)"/><path d="M66 0H118L104 44Q102 52 92 52H54z" fill="#bdb594" opacity=".5"/><path d="M-118 0-104-34Q-101-42-91-42H91Q101-42 104-34L118 0z" fill="#f4eed9"/><path d="M-122-4H122V6H-122z" fill="#fffdf3"/><path d="M-22 6H22V14q0 7-7 7H-15q-7 0-7-7z" fill="#cfc7a8"/></g>`;
 $('extra2').innerHTML=[460,436,412].map(y=>bowl(-110,y)).join('')+[494,400].map(box).join('');
 $('stack').innerHTML=[0,1,2,3,4,5].map(n=>{const y=545-n*19;return`<path d="M110 ${y-12}Q150 ${y+22} 230 ${y+24}H430Q510 ${y+22} 550 ${y-12}z" fill="#bdb594"/><ellipse cx="330" cy="${y-14}" rx="222" ry="34" fill="url(#pu)"/>`}).join('')+'<ellipse cx="330" cy="438" rx="165" ry="21" fill="url(#inn)"/>';
-const hot=window.claude?.hot,start=d=>{if(d?.st){st=d.st;F.forEach(f=>$(f).value=d.f?.[f]||'')}all()};
-hot?.snapshot?.(()=>({st,f:Object.fromEntries(F.map(f=>[f,$(f).value]))}));
-load();all();hot?.ready?hot.ready(start):start(hot?.data);
+grid();
 }

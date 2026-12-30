@@ -5,11 +5,15 @@ Static website for Captain Planet LLC: bagasse plates, bowls and clamshells, plu
 - `products.js`: contact details and products. This is the only file to edit for everyday changes.
 - `index.html`: page text and sections
 - `catalogue.html`: sends old catalogue links to the products on the home page
-- `site.js`: product tiles, order list, comparison table and the "Who we supply" lists
+- `site.js`: product tiles, contact links, comparison table and the "Who we supply" suggestions
 - `style.css`: design
 - `fonts/`: self-hosted fonts and their licenses
 
 Open `index.html` in a browser to preview it.
+
+## Online ordering is off
+
+Hardik turned online ordering off on 2026-12-29. The order list, Add buttons, quantities, subtotal and order form were removed in one pull request, "Turn off online ordering". To bring them back, revert that pull request. The last version with ordering is commit `3423590`.
 
 ## Before launch
 
