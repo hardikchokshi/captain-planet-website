@@ -52,8 +52,11 @@ function list(){
 const WA=SITE.whatsapp&&PHONE?PHONE.replace(/\D/g,''):'';
 const dollars=c=>c%100?usd(c):'$'+(c/100).toLocaleString('en-US');
 const zones=DELIVERY.minimums,far=zones.at(-1).upToMiles;
-const local=DELIVERY.local,free=local&&!local.fee;
-const rules=`${free?`Delivery in ${local.town} (${local.zips.join(', ')}) is free on orders of ${dollars(local.minimum*100)} or more. `:''}Minimum order for delivery${free?' elsewhere':''}: ${zones.map((z,n)=>`${dollars(z.minimum*100)} ${n?'up to':'within'} ${z.upToMiles} miles`).join(', ')} from ZIP ${DELIVERY.fromZip} in Canton. We don’t ship.${DELIVERY.meet?` Farther away, up to ${DELIVERY.meet.upToMiles} miles, orders of ${dollars(DELIVERY.meet.minimum*100)} or more can ask to meet us at a pickup point closer to you. We agree the place before you pay.`:''}${DELIVERY.pickup?` Pick up in ${DELIVERY.pickup} instead and there is no minimum.`:''}`;
+const local=DELIVERY.local,meet=DELIVERY.meet;
+const cost=z=>`delivery is ${z.fee===0?'free':z.fee?dollars(z.fee*100):'available'} on orders of ${dollars(z.minimum*100)} or more.`;
+const rules=[local&&`In ${local.town} (${local.zips.join(', ')}), ${cost(local)}`,...zones.map(z=>`Up to ${z.upToMiles} miles from Canton, ${cost(z)}`),
+meet&&`Farther away, up to ${meet.upToMiles} miles, orders of ${dollars(meet.minimum*100)} or more can ask to meet us at a pickup point closer to you. We agree the place before you pay.`,
+DELIVERY.pickup&&`Pick up in ${DELIVERY.pickup} with no minimum.`,'We don’t ship.'].filter(Boolean).join(' ');
 document.querySelectorAll('[data-rules]').forEach(p=>p.textContent=rules);
 // Questions with nothing on the list can always be sent.
 const delivery=()=>items.some(listed)?deliveryCheck({zip:$('zip').value,cents:sum(),unpriced:ask(),quote:st.mode=='trade',pickup:st.pickup},DELIVERY,ZIP_POINTS):null;
