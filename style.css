@@ -140,3 +140,6 @@ nav{flex:none}.logo img{flex:none}#menu,button,a{-webkit-tap-highlight-color:tra
 @media(max-width:1000px){.feats{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.feats h3{font-size:20px}.feats p{font-size:16px}.feats svg{width:52px;height:52px;margin-bottom:12px}}
 .buy .off{font-weight:600}#list .off span{font-weight:600}
+/* Payment steps: on a phone or tablet the bank's app is on the same screen, so sending comes first and the code last. */
+.slip figure{margin:0}.onphone{display:none}#copyto{min-height:44px;padding:0 16px;margin-left:4px;border:2px solid #10281a;border-radius:99px;background:none;color:#10281a;font:600 16px Figtree,sans-serif;cursor:pointer}.slip li strong{overflow-wrap:anywhere}
+@media(pointer:coarse){.ondesk{display:none}.onphone{display:inline}.slip figure{order:1}.slip figcaption{display:block;margin-top:6px}}
