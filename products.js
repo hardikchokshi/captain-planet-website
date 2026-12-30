@@ -11,15 +11,17 @@ const SITE = {
 // Delivery rules. Distance is a straight line from fromZip to the middle of the customer's ZIP code.
 // minimum:    smallest order, in dollars before tax, up to that many miles
 // The last line is also the farthest you deliver. Keep the lines in order of distance.
+// meet:       past that, orders of at least `minimum` can ask to meet at a pickup point closer to the customer.
+//             It is only a request: you agree the place before the customer pays. Use null to turn it off.
 const DELIVERY = {
   fromZip: '48188',
   pickup: 'Canton', // town shown for pickup, any order size. Use '' to stop offering pickup.
   minimums: [
     { upToMiles: 5, minimum: 25 },
     { upToMiles: 10, minimum: 75 },
-    { upToMiles: 20, minimum: 100 },
-    { upToMiles: 50, minimum: 150 },
+    { upToMiles: 25, minimum: 100 },
   ],
+  meet: { upToMiles: 50, minimum: 150 },
 };
 
 // type:          plate, bowl, cup or clam

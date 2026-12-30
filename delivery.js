@@ -7,12 +7,18 @@
 //   unpriced: true if the list has items without a price yet
 //   pickup:   true if the customer collects the order, so no distance or minimum applies
 //   quote:    true for a wholesale quote, which has no total yet
-// Returns { ok, reason, miles, minimum, short } with minimum and short in cents.
-//   reason: 'ok', 'pickup', 'quote', 'unpriced', 'no-zip', 'unknown-zip', 'too-far' or 'under-minimum'
+// Returns { ok, payable, reason, miles, minimum, short } with minimum and short in cents.
+//   ok:      the customer can send the order or request
+//   payable: the customer can pay now. A payment page must check this one, not ok.
+//   reason:  'ok', 'pickup'                (ok and payable)
+//            'quote', 'unpriced', 'meet'   (ok, but something must be agreed before payment)
+//            'no-zip', 'unknown-zip', 'too-far', 'under-minimum', 'under-meet'   (not ok)
+//   'meet' is a request to meet at a pickup point past the delivery limit, and
+//   'under-meet' is an order past that limit that is too small to ask.
 function deliveryCheck(order, rules, zipPoints) {
-  if (order.pickup && rules.pickup) return { ok: true, reason: 'pickup' };
+  if (order.pickup && rules.pickup) return { ok: true, payable: true, reason: 'pickup' };
   const zip = (/^\s*(\d{5})(?:-?\d{4})?\s*$/.exec(order.zip) || [])[1];
-  if (!zip) return { ok: false, reason: 'no-zip' };
+  if (!zip) return { ok: false, payable: false, reason: 'no-zip' };
 
   const points = {};
   for (const line of zipPoints.trim().split('\n')) {
@@ -24,7 +30,7 @@ function deliveryCheck(order, rules, zipPoints) {
   if (!to) {
     // zips.js holds every ZIP area for the prefixes in reach, so any other prefix is too far.
     const near = Object.keys(points).some(code => code.slice(0, 3) === zip.slice(0, 3));
-    return { ok: false, reason: near ? 'unknown-zip' : 'too-far' };
+    return { ok: false, payable: false, reason: near ? 'unknown-zip' : 'too-far' };
   }
 
   const rad = Math.PI / 180;
@@ -32,12 +38,20 @@ function deliveryCheck(order, rules, zipPoints) {
     Math.cos(from[0] * rad) * Math.cos(to[0] * rad) * Math.sin((to[1] - from[1]) * rad / 2) ** 2;
   const miles = 2 * 3958.8 * Math.asin(Math.sqrt(h));
 
+  const total = (limit) => {
+    const minimum = Math.round(limit.minimum * 100);
+    return { miles, minimum, short: Math.max(0, minimum - order.cents) };
+  };
   const zone = rules.minimums.find(m => miles <= m.upToMiles);
-  if (!zone) return { ok: false, reason: 'too-far', miles };
-  const minimum = Math.round(zone.minimum * 100), short = Math.max(0, minimum - order.cents);
-  if (order.quote) return { ok: true, reason: 'quote', miles, minimum, short: 0 };
-  if (!short) return { ok: true, reason: 'ok', miles, minimum, short };
-  if (order.unpriced) return { ok: true, reason: 'unpriced', miles, minimum, short };
-  return { ok: false, reason: 'under-minimum', miles, minimum, short };
+  if (!zone) {
+    if (!rules.meet || miles > rules.meet.upToMiles) return { ok: false, payable: false, reason: 'too-far', miles };
+    const meet = total(rules.meet), can = !meet.short || !!order.quote || !!order.unpriced;
+    return { ok: can, payable: false, reason: can ? 'meet' : 'under-meet', ...meet };
+  }
+  const sum = total(zone);
+  if (order.quote) return { ok: true, payable: false, reason: 'quote', ...sum };
+  if (order.unpriced) return { ok: true, payable: false, reason: 'unpriced', ...sum };
+  if (sum.short) return { ok: false, payable: false, reason: 'under-minimum', ...sum };
+  return { ok: true, payable: true, reason: 'ok', ...sum };
 }
 if (typeof module !== 'undefined') module.exports = deliveryCheck;
