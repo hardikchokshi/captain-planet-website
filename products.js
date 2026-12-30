@@ -8,6 +8,22 @@ const SITE = {
   whatsapp: true, // false hides the "Send on WhatsApp" button
 };
 
+// Delivery rules. Distance is a straight line from fromZip to the middle of the customer's ZIP code.
+// local:      your own town, by ZIP code instead of miles. fee is the delivery charge in dollars, 0 for free.
+// minimum:    smallest order, in dollars before tax, up to that many miles
+// The last line is also the farthest you deliver. Keep the lines in order of distance.
+// meet:       past that, orders of at least `minimum` can ask to meet at a pickup point closer to the customer.
+//             It is only a request: you agree the place before the customer pays. Use null to turn it off.
+const DELIVERY = {
+  fromZip: '48188',
+  pickup: 'Canton', // town shown for pickup, any order size. Use '' to stop offering pickup.
+  local: { town: 'Canton', zips: ['48187', '48188'], minimum: 25, fee: 0 },
+  minimums: [
+    { upToMiles: 15, minimum: 75, fee: 0 },
+  ],
+  meet: { upToMiles: 50, minimum: 150 },
+};
+
 // type:          plate, bowl, cup or clam
 // size:          outside size, shown under the description. Leave '' to hide it.
 // perCase:       pieces in a full case, shown to business buyers. Use 0 to hide it.
