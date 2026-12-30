@@ -58,4 +58,4 @@ const PRODUCTS = [
   { id: 'c88', name: '8 × 8 in clamshell', use: 'Full meals to go', type: 'clam', size: '', perPack: 50, perCase: 200, price: 17.99, drawing: 'box', scale: 0.98, microwaveSafe: false },
   { id: 'c99', name: '9 × 9 in clamshell', use: 'Large meals to go', type: 'clam', size: '', perPack: 50, perCase: 200, price: 19.49, drawing: 'box', scale: 1.1, microwaveSafe: false }
 ];
-if (typeof module !== 'undefined') module.exports = { PRODUCTS, DELIVERY, TAX_PERCENT };
+if (typeof module !== 'undefined') module.exports = { SITE, PRODUCTS, DELIVERY, TAX_PERCENT };

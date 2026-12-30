@@ -25,7 +25,7 @@ test('an order with unchecked stock is not payable', async () => { const s = sho
 test('bad orders are refused', async () => {
   const s = shop();
   for (const bad of [{ list: {} }, { list: { nope: 1 } }, { list: { p9: 1.5 } }, { list: { p9: -1 } }, { list: { p9: '2' } }, { list: { b4: 1 } }, { list: null }, { name: ' ' }, { contact: '123' }, { key: 'x' }]) assert.equal((await s.send('/api/order', { ...good, ...bad })).status, 400, JSON.stringify(bad));
-  assert.equal((await s.send('/api/order', 'null')).status, 400); assert.equal((await s.send('/api/order', '{')).status, 400); assert.equal((await s.send('/api/order', good, { Origin: 'https://evil.example' })).status, 403); assert.equal((await s.send('/api/order', 'x'.repeat(6000))).status, 413); assert.equal(s.calls.length, 0);
+  assert.equal((await s.send('/api/order', 'null')).status, 400); assert.equal((await s.send('/api/order', '{')).status, 400); assert.equal((await s.send('/api/order', good, { Origin: 'https://evil.example' })).status, 403); assert.equal((await s.send('/api/order', 'x'.repeat(7000))).status, 413); assert.equal(s.calls.length, 0);
 });
 test('limits and outages are reported, so the page can fall back to a message', async () => { assert.equal((await shop({ ORDER_LIMIT: { limit: async () => ({ success: false }) } }).send('/api/order', good)).status, 429); assert.equal((await shop({ ORDERS: undefined }).send('/api/order', good)).status, 503); assert.equal((await shop({ ORDERS: { place: async () => { throw Error('x'); } } }).send('/api/order', good)).status, 503); });
 test('a delivery charge is added to the total and passed on, and pickup never has one', async t => {
@@ -40,4 +40,21 @@ test('an item marked not available can be ordered only once the inventory has a 
   const unknown = await answer('ask').send('/api/stock', { list }); assert.equal(unknown.body.stock.cup16, 'none'); assert.equal(unknown.body.stock.p9, 'ask');
   assert.deepEqual((await answer('ask').send('/api/order', { ...good, list })).body, { error: 'stock', stock: { cup16: 'none' } });
   assert.equal((await answer('ok').send('/api/order', { ...good, list })).status, 200);
+});
+
+test('a message is emailed to the business only, with the customer as the reply address', async () => {
+  const sent = [], s = shop({ ORDERS: undefined, EMAIL: { send: async m => { sent.push(m); return { messageId: '1' }; } } });
+  const ask = { name: 'Dana\nBcc: x@evil.example', contact: 'dana@example.com', text: 'Hello\nDo you have trays?', to: 'x@evil.example' };
+  assert.deepEqual(await s.send('/api/message', ask), { status: 200, body: { sent: true } });
+  assert.equal(sent[0].to, catalog.SITE.email); assert.equal(sent[0].replyTo, 'dana@example.com'); assert.ok(!sent[0].subject.includes('\n')); assert.ok(sent[0].text.startsWith('Hello\nDo you have trays?'));
+  await s.send('/api/message', { ...ask, contact: '(734) 555-0100' }); assert.equal(sent[1].replyTo, undefined); assert.match(sent[1].text, /call or text/);
+  for (const bad of [{ name: '' }, { text: ' ' }, { contact: 'dana' }, { contact: 'a@b.co, c@d.co' }, { trap: 'x' }]) assert.equal((await s.send('/api/message', { ...ask, ...bad })).status, 400, JSON.stringify(bad));
+  assert.equal((await s.send('/api/message', ask, { Origin: 'https://evil.example' })).status, 403); assert.equal(sent.length, 2);
+});
+test('a message that cannot be sent is reported', async () => {
+  const ask = { name: 'Dana', contact: 'dana@example.com', text: 'Hi' }, ok = { send: async () => ({}) }, no = { limit: async () => ({ success: false }) };
+  assert.equal((await shop({ EMAIL: undefined }).send('/api/message', ask)).status, 503);
+  assert.equal((await shop({ EMAIL: { send: async () => { throw Error('x'); } } }).send('/api/message', ask)).status, 503);
+  assert.equal((await shop({ EMAIL: ok, MESSAGE_LIMIT: no }).send('/api/message', ask)).status, 429);
+  assert.equal((await shop({ EMAIL: ok, MESSAGE_CAP: no }).send('/api/message', ask)).status, 429);
 });
