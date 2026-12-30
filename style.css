@@ -130,3 +130,11 @@ nav{flex:none}.logo svg{flex:none}#menu,button,a{-webkit-tap-highlight-color:tra
 #done{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px;margin-top:32px;outline:0}#done .row{grid-column:1/-1;align-items:center;gap:24px}#done .row a{color:#fff}
 .slip{border-radius:28px;padding:28px;background:#08301d;display:grid;gap:8px;align-content:start}.slip .num{font:700 clamp(30px,5vw,44px)/1.1 'Funnel Display',sans-serif;margin-bottom:12px}.slip.pay{background:#fff;color:#10281a;gap:14px}.slip h3{font-size:28px}.slip ol{margin:0;padding-left:1.2em;display:grid;gap:8px}.slip img{border-radius:14px;height:auto}
 @media(max-width:700px){#done{grid-template-columns:minmax(0,1fr)}}
+
+/* Features */
+.feats{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px clamp(20px,3vw,40px)}
+.feats li{border-top:2px solid var(--ink);padding-top:20px}
+.feats svg{width:64px;height:64px;display:block;margin-bottom:18px;color:light-dark(#0f5132,#e3ee55)}.feats .k{fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.feats h3{font-size:24px}.feats p{margin-top:6px;color:var(--soft)}
+@media(max-width:1000px){.feats{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.feats h3{font-size:20px}.feats p{font-size:16px}.feats svg{width:52px;height:52px;margin-bottom:12px}}
