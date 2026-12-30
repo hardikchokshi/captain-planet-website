@@ -4,6 +4,7 @@ Static website for Captain Planet LLC: bagasse plates, bowls and clamshells, plu
 
 - `products.js`: contact details, delivery rules and products. This is the only file to edit for everyday changes.
 - `delivery.js`: checks the customer's ZIP code and order total against the delivery rules in `products.js`
+- `worker.mjs`: saves orders. Checks stock, delivery rules and the total again on the server. Test with `node --test`.
 - `zips.js`: location of each ZIP code near Canton
 - `index.html`: page text and sections
 - `catalogue.html`: sends old catalogue links to the products on the home page
@@ -24,8 +25,17 @@ Open `index.html` in a browser to preview it.
 - [x] Ripple cups are paper, per the supplier catalog
 - [x] Use captainplanetllc.com in the page tags, `404.html`, `robots.txt` and `sitemap.xml`
 
+## Orders
+
+**Place order** saves the order in the inventory app, Captain Planet Operations, over a private link between the two Workers. The customer gets an order number and pays by Zelle. Someone then confirms the payment in the app, which takes the items out of stock. Orders beyond the delivery area, and orders with an item whose stock is unknown, are saved as requests and show no payment details.
+
+- The Zelle code is set in `ZELLE` in `products.js`.
+- A new product also needs a line in the inventory app's `app/shop-products.mjs`.
+- If saving fails, the page offers the WhatsApp and email message instead. Pull request previews always do this, because they are not linked to the real inventory.
+- Publish the inventory app first. Publishing the shop fails if the app has no `ShopOrders`.
+
 ## Hosting
 
-Cloudflare publishes the top folder of `main` at https://captainplanetllc.com as the Worker `captainplanetllc`, with no build step. Settings are in `wrangler.jsonc`, and `.assetsignore` lists files that stay off the public site. The domain is registered at Porkbun; its DNS records are in Cloudflare.
+Cloudflare publishes the top folder of `main` at https://captainplanetllc.com as the Worker `captainplanetllc`, with no build step of its own. Settings are in `wrangler.jsonc`, and `.assetsignore` lists files that stay off the public site. The domain is registered at Porkbun; its DNS records are in Cloudflare.
 
 Keep GitHub Pages turned on for now: a short script at the top of `index.html` sends visitors from the old GitHub Pages address to the new one.

@@ -8,3 +8,5 @@ node_modules
 .nojekyll
 README.md
 wrangler.jsonc
+tests
+worker.mjs

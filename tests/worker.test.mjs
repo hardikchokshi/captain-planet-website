@@ -1,0 +1,29 @@
+// Run with: node --test
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import worker from '../worker.mjs';
+
+const at = 'https://captainplanetllc.com';
+function shop(over = {}) {
+  const calls = [];
+  const env = { ORDERS: { check: async lines => Object.fromEntries(lines.map(x => [x.id, 'ok'])), place: async o => { calls.push(o); return { ok: true, number: 'CP-12345', review: '' }; } }, ASSETS: { fetch: async () => new Response('file') }, ...over };
+  const send = async (path, body, headers = {}) => { const r = await worker.fetch(new Request(at + path, { method: 'POST', headers: { Origin: at, 'Content-Type': 'application/json', ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body) }), env); return { status: r.status, body: await r.json() }; };
+  return { send, calls, env };
+}
+const good = { key: '0123456789abcdef', name: 'Dana', contact: '(734) 555-0100', pickup: true, list: { p9: 2 } };
+
+test('the total comes from the price list, not the browser', async () => { const s = shop(), r = await s.send('/api/order', { ...good, total: 1 }); assert.deepEqual(r, { status: 200, body: { number: 'CP-12345', payable: true, meet: false, pickup: true, total: 1376 } }); assert.equal(s.calls[0].lines[0].cents, 649); });
+test('delivery rules are enforced here too', async () => {
+  const s = shop(), go = (zip, packs) => s.send('/api/order', { ...good, pickup: false, zip, address: '1 Test St, Canton', list: { p9: packs } });
+  assert.equal((await go('48188', 1)).body.error, 'delivery'); assert.equal((await go('10001', 100)).body.error, 'delivery'); assert.equal((await go('', 100)).body.error, 'delivery'); assert.equal(s.calls.length, 0);
+  assert.equal((await go('48188', 5)).body.payable, true);
+  assert.equal((await s.send('/api/order', { ...good, pickup: false, zip: '48188', list: { p9: 5 } })).status, 400);
+});
+test('a far order is a request that is not payable', async () => { const s = shop(), r = await s.send('/api/order', { ...good, pickup: false, zip: '48430', list: { p9: 40 } }); assert.equal(r.body.payable, false); assert.equal(r.body.meet, true); assert.equal(s.calls[0].meet, true); });
+test('an order with unchecked stock is not payable', async () => { const s = shop({ ORDERS: { place: async () => ({ ok: true, number: 'CP-1', review: 'stock' }) } }); assert.equal((await s.send('/api/order', good)).body.payable, false); });
+test('bad orders are refused', async () => {
+  const s = shop();
+  for (const bad of [{ list: {} }, { list: { nope: 1 } }, { list: { p9: 1.5 } }, { list: { p9: -1 } }, { list: { p9: '2' } }, { list: { b4: 1 } }, { list: null }, { name: ' ' }, { contact: '123' }, { key: 'x' }]) assert.equal((await s.send('/api/order', { ...good, ...bad })).status, 400, JSON.stringify(bad));
+  assert.equal((await s.send('/api/order', 'null')).status, 400); assert.equal((await s.send('/api/order', '{')).status, 400); assert.equal((await s.send('/api/order', good, { Origin: 'https://evil.example' })).status, 403); assert.equal((await s.send('/api/order', 'x'.repeat(6000))).status, 413); assert.equal(s.calls.length, 0);
+});
+test('limits and outages are reported, so the page can fall back to a message', async () => { assert.equal((await shop({ ORDER_LIMIT: { limit: async () => ({ success: false }) } }).send('/api/order', good)).status, 429); assert.equal((await shop({ ORDERS: undefined }).send('/api/order', good)).status, 503); assert.equal((await shop({ ORDERS: { place: async () => { throw Error('x'); } } }).send('/api/order', good)).status, 503); });
