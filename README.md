@@ -24,6 +24,6 @@ Open `index.html` in a browser to preview it.
 
 ## Hosting
 
-Netlify publishes `main` at https://captainplanetllc.com. There is no build command, and the publish directory is the top folder of the repository. The domain is registered at Porkbun, which also holds its DNS records.
+The site is served at https://captainplanetllc.com from the top folder of `main`, with no build step. The domain is registered at Porkbun, which also holds its DNS records.
 
 Keep GitHub Pages turned on for now: a short script at the top of `index.html` sends visitors from the old GitHub Pages address to the new one.
