@@ -53,6 +53,7 @@ const zones=DELIVERY.minimums,far=zones.at(-1).upToMiles;
 const local=DELIVERY.local,meet=DELIVERY.meet;
 const cost=z=>`delivery is ${z.fee===0?'free':z.fee?dollars(z.fee*100):'available'} on orders of ${dollars(z.minimum*100)} or more.`;
 const rules=[local&&`In ${local.town} (${local.zips.join(', ')}), ${cost(local)}`,...zones.map(z=>`Up to ${z.upToMiles} miles from Canton, ${cost(z)}`),
+'We’ll confirm the delivery day with you.',
 meet&&`Farther away, up to ${meet.upToMiles} miles, orders of ${dollars(meet.minimum*100)} or more can ask to meet us at a pickup point closer to you. We agree the place before you pay.`,
 DELIVERY.pickup&&`Pick up in ${DELIVERY.pickup} with no minimum.`,'We don’t ship.'].filter(Boolean).join(' ');
 document.querySelectorAll('[data-rules]').forEach(p=>p.textContent=rules);
@@ -69,7 +70,7 @@ meet:()=>`We don’t deliver to your ZIP code, but we may be able to meet you at
 unpriced:()=>d.short?`We deliver to you. The minimum order for your ZIP code is ${dollars(d.minimum)}, and we’ll check it once we’ve priced every item.`:'We deliver to you. We’ll reply with the price of every item.',
 pickup:()=>`Pick up in ${DELIVERY.pickup}, with no minimum order. We’ll send you the address and a time when we confirm.`,
 quote:()=>'We deliver to your ZIP code. We’ll reply with a price and confirm delivery.',
-ok:()=>d.fee===0?`Delivery to you is free, and your order meets the ${dollars(d.minimum)} minimum.`:`We deliver to you, and your order meets the ${dollars(d.minimum)} minimum.`}[d.reason]());
+ok:()=>d.fee===0?`Delivery to you is free, and your order meets the ${dollars(d.minimum)} minimum. We’ll confirm the delivery day with you.`:`We deliver to you, and your order meets the ${dollars(d.minimum)} minimum. We’ll confirm the delivery day with you.`}[d.reason]());
 function msg(){
  const d=delivery(),stop=!!d&&!d.ok,said=d?told(d):'';
  if($('check').textContent!=said)$('check').textContent=said;
