@@ -31,7 +31,7 @@ const DELIVERY = {
 // perPack:       pieces in a pack. Use 0 to hide it.
 // drawing:       plate, three, tray, thali, bowl, cup, box (square) or longbox
 // scale:         how large the drawing appears (about 0.7 to 1.1)
-// microwaveSafe: true only if your supplier confirms it for that item
+// microwaveSafe: true only if this is confirmed for that item
 // id:            any short unique name
 // available:     add `available: false` while you don't stock an item. It stays on the page but can't be ordered.
 const PRODUCTS = [
