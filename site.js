@@ -14,7 +14,7 @@ const who=[['Restaurants and takeout','Hinged boxes for full meals, plus bowls f
 ['Cafes and food trucks','Hot cups, plus boxes for sandwiches and snacks.','cup',['cup12','cup16','c69'],'trade'],
 ['Schools and cafeterias','Trays that keep each part of a meal in its own place.','tray',['tray5','b8'],'trade'],
 ['Homes and parties','Packs for birthdays, picnics and camping trips.','plate',['p9','b12','cup8'],'home']];
-let st={mode:'home',kind:'all',list:{}};
+let st={mode:'home',kind:'all',list:{}},stock={},placed=null,busy=false,down=false;
 const P='#fffaf0',S='#d8d0b4',M='#ece5cf',sh='#10281a';
 const rr=(x,y,w,h,r,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
 const well=(x,y,w,h,r=10)=>rr(x,y,w,h,r,S)+rr(x+3,y+4,w-3,h-4,r-1,M);
@@ -41,15 +41,18 @@ function grid(){
  for(const g of['mode','kind'])for(const b of $(g).children)b.setAttribute('aria-pressed',b.dataset.v==st[g]);
  peek(st.kind);const all=st.kind=='all',sets=cats.slice(1).filter(c=>all||c[0]==st.kind).map(([k,n])=>[n,items.filter(i=>i.k==k)]).filter(s=>s[1].length);
  $('grid').innerHTML=sets.map(([n,sel])=>`<section>${all?`<h3>${n}</h3>`:''}<div class="few n${sel.length}" style="--n:${Math.min(sel.length,4)}">${sel.map(card).join('')}</div></section>`).join('')}
-// Items we don't stock right now stay on the page, but never count as part of an order.
-const off=i=>i.no,listed=i=>st.list[i.id]&&!off(i);
-const card=i=>{const q=st.list[i.id];return`<article><h4>${i.n}</h4><p>${i.u}</p>${i.size?`<p class="size">${i.size}</p>`:''}${i.mw?'<p class="mw"><svg width="24" height="18" viewBox="0 0 24 18" aria-hidden="true"><rect x="1" y="1" width="22" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 7q2-2.500 4 0t4 0M5 12q2-2.500 4 0t4 0M18 5v8" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>Microwave safe</p>':''}${pic(i)}<div class="buy">${off(i)?'<b class="off">Not available right now</b>':`<b>${st.mode=='home'?`<strong${i.cents?'':' class="ask"'}>${i.cents?usd(i.cents):'Ask for price'}</strong>`:''}${i.per?i.per+' per pack':st.mode=='trade'?'Ask for pack size':''}${st.mode=='trade'&&i.box?`<br>${i.box.toLocaleString('en-US')} per case`:''}</b>${q?`<div class="step"><button id="less-${i.id}" data-id="${i.id}" data-n="-1" aria-label="One ${unit(1)} fewer, ${i.n}">−</button><span>${q}</span><button id="add-${i.id}" data-id="${i.id}" data-n="1" aria-label="One ${unit(1)} more, ${i.n}">+</button></div>`:`<button class="btn" id="add-${i.id}" data-id="${i.id}" data-n="1" aria-label="Add ${i.n}">Add</button>`}`}</div></article>`};
+// Items that can't be ordered stay on the page, but never count as part of an order. The inventory decides which
+// ('none': not matched to a product there). `available` in products.js is used only while the inventory can't be reached.
+const off=i=>stock[i.id]?stock[i.id]=='none':i.no;
+// Items without a price can be on a wholesale list, but not on an order.
+const listed=i=>st.list[i.id]&&!off(i)&&(st.mode=='trade'||i.cents);
+const card=i=>{const home=st.mode=='home',q=home&&!i.cents?0:st.list[i.id],gone=home&&stock[i.id]=='out';return`<article><h4>${i.n}</h4><p>${i.u}</p>${i.size?`<p class="size">${i.size}</p>`:''}${i.mw?'<p class="mw"><svg width="24" height="18" viewBox="0 0 24 18" aria-hidden="true"><rect x="1" y="1" width="22" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 7q2-2.500 4 0t4 0M5 12q2-2.500 4 0t4 0M18 5v8" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>Microwave safe</p>':''}${pic(i)}<div class="buy">${off(i)?'<b class="off">Not available right now</b>':`<b>${st.mode=='home'?`<strong${i.cents?'':' class="ask"'}>${i.cents?usd(i.cents):'Ask for price'}</strong>`:''}${i.per?i.per+' per pack':st.mode=='trade'?'Ask for pack size':''}${st.mode=='trade'&&i.box?`<br>${i.box.toLocaleString('en-US')} per case`:''}</b>${q?`<div class="step"><button id="less-${i.id}" data-id="${i.id}" data-n="-1" aria-label="One ${unit(1)} fewer, ${i.n}">−</button><span>${q}</span><button id="add-${i.id}" data-id="${i.id}" data-n="1" aria-label="One ${unit(1)} more, ${i.n}">+</button></div>`:gone?'<button class="btn" disabled>Sold out</button>':home&&!i.cents&&WA?`<a class="btn" href="https://wa.me/${WA}?text=${encodeURIComponent('Hello, what is the price of your '+i.n+'?')}" target="_blank" rel="noopener" aria-label="Ask for the price, ${i.n}">Ask us</a>`:`<button class="btn" id="add-${i.id}" data-id="${i.id}" data-n="1" aria-label="Add ${i.n}">Add</button>`}`}</div></article>`};
 const sum=()=>items.reduce((t,i)=>t+i.cents*(listed(i)?st.list[i.id]:0),0);
 const ask=()=>items.some(i=>listed(i)&&!i.cents);
 function list(){
  const on=items.filter(listed);
  const out=items.filter(i=>st.list[i.id]&&off(i)).map(i=>`<div class="off"><span>${i.n} is not available right now, so it’s not included.</span><button type="button" data-x="${i.id}" aria-label="Remove ${i.n}">Remove</button></div>`).join('');
- $('list').innerHTML=out+(on.length?on.map(i=>`<div><span>${i.n}</span><input type="number" min="1" max="9999" id="q-${i.id}" data-id="${i.id}" value="${st.list[i.id]}" aria-label="Number of ${unit(2)}, ${i.n}">${unit(st.list[i.id])}${st.mode=='home'?`<b>${i.cents?usd(i.cents*st.list[i.id]):'Ask'}</b>`:''}<button type="button" data-x="${i.id}" aria-label="Remove ${i.n}">Remove</button></div>`).join('')+(st.mode=='home'?`<p id="sum"><span>Subtotal before tax${ask()?', without items to be priced':''}</span><b>${usd(sum())}</b></p>`:'<p>We’ll reply with a price for this quantity.</p>'):'<p>Nothing added yet. <a href="#range">Pick from the range</a>, or just write to us below.</p>')}
+ $('list').innerHTML=out+(on.length?on.map(i=>`<div><span>${i.n}</span><input type="number" min="1" max="9999" id="q-${i.id}" data-id="${i.id}" value="${st.list[i.id]}" aria-label="Number of ${unit(2)}, ${i.n}">${unit(st.list[i.id])}${st.mode=='home'?`<b>${i.cents?usd(i.cents*st.list[i.id]):'Ask'}</b>`:''}<button type="button" data-x="${i.id}" aria-label="Remove ${i.n}">Remove</button></div>`).join('')+(st.mode=='home'?'':'<p>We’ll reply with a price for this quantity.</p>'):'<p>Nothing added yet. <a href="#range">Pick from the range</a>, or just write to us below.</p>')}
 const WA=SITE.whatsapp&&PHONE?PHONE.replace(/\D/g,''):'';
 const dollars=c=>c%100?usd(c):'$'+(c/100).toLocaleString('en-US');
 const zones=DELIVERY.minimums,far=zones.at(-1).upToMiles;
@@ -68,33 +71,67 @@ const told=d=>({
 'unknown-zip':()=>'We couldn’t find that ZIP code. Please check it, and use a street address ZIP, not a PO box. If it’s right, call or email us.',
 'too-far':()=>`Sorry, that ZIP code is too far for us. We deliver up to ${far} miles from Canton and don’t ship.`,
 'under-meet':()=>`We deliver up to ${far} miles from Canton, and your ZIP code is ${about(d)} away. Add ${usd(d.short)} more to ask us to meet you at a pickup point closer to you.`,
-meet:()=>`We don’t deliver to your ZIP code, but we may be able to meet you at a pickup point closer to you. Send this as a request, and please don’t pay until we’ve agreed the place.`,
+meet:()=>`We don’t deliver to your ZIP code, but we may be able to meet you at a pickup point closer to you. Send this as a request, and we’ll agree the place before you pay.`,
 'under-minimum':()=>d.fee===0?`Delivery to you is free on orders of ${dollars(d.minimum)} or more. Add ${usd(d.short)} more to send this order.`:`The minimum order for your ZIP code is ${dollars(d.minimum)}. Add ${usd(d.short)} more to send this order.`,
 unpriced:()=>`We deliver to you, and your order meets the ${dollars(d.minimum)} minimum. We’ll reply with the missing prices and confirm the delivery day.`,
 pickup:()=>`Pick up in ${DELIVERY.pickup}, with no minimum order. We’ll send you the address and a time when we confirm.`,
 quote:()=>'We deliver to your ZIP code. We’ll reply with a price and confirm delivery.',
 ok:()=>d.fee===0?`Delivery to you is free, and your order meets the ${dollars(d.minimum)} minimum. We’ll confirm the delivery day with you.`:`We deliver to you, and your order meets the ${dollars(d.minimum)} minimum. We’ll confirm the delivery day with you.`}[d.reason]());
 function msg(){
- const d=delivery(),stop=!!d&&!d.ok,said=d?told(d)+(d.short&&ask()&&st.mode=='home'?' Items without a price don’t count toward this yet.':''):'';
+ const on=items.filter(listed),home=st.mode=='home'&&on.length>0,d=delivery(),few=home?on.filter(i=>['out','short'].includes(stock[i.id])):[],wait=home&&on.some(i=>stock[i.id]=='ask'),stop=!!few.length||!!d&&!d.ok;
+ const said=few.length?`We don’t have enough ${few.map(i=>i.n).join(' or ')} for this order. Lower the number or remove it.`:d?told(d)+(d.payable&&wait?' We’ll check stock for you before you pay.':''):'';
  if($('check').textContent!=said)$('check').textContent=said;
  for(const b of $('how').children)b.setAttribute('aria-pressed',!!b.dataset.v==!!st.pickup);
  $('where').hidden=!!st.pickup;$('instead').hidden=!DELIVERY.pickup||!['under-minimum','under-meet','meet','too-far','unknown-zip'].includes(d?.reason);
  $('check').className=stop?'stop':'';$('copy').disabled=stop;
- const c=items.filter(listed).length;$('count').textContent=c?`Order (${c})`:'Order';
- const on=items.filter(listed),v=i=>$(i).value.trim();
- $('msg').value=['Hello Captain Planet LLC,','',on.length?st.mode=='home'?'I’d like to order:':'I’d like a wholesale quote for:':'I have a question about your products.',...on.map(i=>`- ${i.n}: ${st.list[i.id]} ${unit(st.list[i.id])}${i.per?` (${(st.list[i.id]*i.per).toLocaleString('en-US')} pieces)`:''}${st.mode=='home'?', '+(i.cents?usd(i.cents*st.list[i.id]):'please send price'):''}`),on.length&&st.mode=='home'&&`Subtotal before tax: ${usd(sum())}${ask()?' (without items to be priced)':''}`,'',st.pickup?`Pickup in ${DELIVERY.pickup}`:(v('place')||v('zip'))&&(d?.reason=='meet'?'My area: ':'Deliver to: ')+[v('place'),v('zip')].filter(Boolean).join(' ')+(d?.ok?` (${about(d)} away)`:''),d?.fee===0&&d.ok&&d.reason!='quote'&&'Delivery: free',d?.reason=='meet'&&'Request: can we meet at a pickup point closer to me? I’ll wait to pay until we agree the place.',v('extra'),v('name')&&'Name: '+v('name'),v('contact')&&'Contact: '+v('contact')].filter((x,n,a)=>x||n==1||(n>2&&x===''&&/^(- |Subtotal)/.test(a[n-1]||''))).join('\n');
+ const c=on.length;$('count').textContent=c?`Order (${c})`:'Order';
+ const tax=Math.round(sum()*TAX_PERCENT/100),fee=d?.ok?d.fee:null; // null: no charge set, so nothing is shown
+ $('total').hidden=!home;$('total').innerHTML=home?[['Subtotal',sum()],[`Sales tax (${TAX_PERCENT}%)`,tax],...(fee==null?[]:[['Delivery',fee]]),['Total',sum()+tax+(fee||0)]].map(([t,n])=>`<div><dt>${t}</dt><dd>${t=='Delivery'&&!n?'Free':usd(n)}</dd></div>`).join(''):'';
+ $('buy').hidden=!home||down;$('talk').hidden=home&&!down;$('oops').hidden=!(home&&down);
+ $('send').disabled=stop||busy;$('send').textContent=busy?'Placing your order…':d?.ok&&(!d.payable||wait)?'Send request':'Place order';
+ $('then').textContent=d?.ok&&(!d.payable||wait)?'You don’t pay now. We’ll contact you first.':'You’ll get an order number and pay by Zelle.';
+ $('reachme').textContent=st.mode=='home'?'Phone number':'Phone or email';
+ const v=i=>$(i).value.trim();
+ $('msg').value=['Hello Captain Planet LLC,','',on.length?st.mode=='home'?'I’d like to order:':'I’d like a wholesale quote for:':'I have a question about your products.',...on.map(i=>`- ${i.n}: ${st.list[i.id]} ${unit(st.list[i.id])}${i.per?` (${(st.list[i.id]*i.per).toLocaleString('en-US')} pieces)`:''}${st.mode=='home'?', '+(i.cents?usd(i.cents*st.list[i.id]):'please send price'):''}`),on.length&&st.mode=='home'&&`Subtotal before tax: ${usd(sum())}${ask()?' (without items to be priced)':''}`,'',st.pickup?`Pickup in ${DELIVERY.pickup}`:(v('place')||v('zip'))&&(d?.reason=='meet'?'My area: ':'Deliver to: ')+[v('place'),v('zip')].filter(Boolean).join(' ')+(d?.ok?` (${about(d)} away)`:''),d?.ok&&d.fee!=null&&d.reason!='quote'&&`Delivery: ${d.fee?usd(d.fee):'free'}`,d?.reason=='meet'&&'Request: can we meet at a pickup point closer to me? I’ll wait to pay until we agree the place.',v('extra'),v('name')&&'Name: '+v('name'),v('contact')&&'Contact: '+v('contact')].filter((x,n,a)=>x||n==1||(n>2&&x===''&&/^(- |Subtotal)/.test(a[n-1]||''))).join('\n');
  $('say').textContent='';save();
  for(const b of[$('wa'),$('mail')]){if(stop){b.setAttribute('aria-disabled','true');b.removeAttribute('href')}else b.removeAttribute('aria-disabled')}
  if(stop)return;
  if(WA)$('wa').href=`https://wa.me/${WA}?text=${encodeURIComponent($('msg').value)}`;
  if(EMAIL)$('mail').href=`mailto:${EMAIL}?subject=${encodeURIComponent('Order inquiry')}&body=${encodeURIComponent($('msg').value)}`}
-const all=()=>{grid();list();msg()};
+const all=()=>{grid();list();msg();look()};
 const KEY='captain-planet-order-2';
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({mode:st.mode,list:st.list}))}catch{}};
-const load=()=>{try{const o=JSON.parse(localStorage.getItem(KEY));if(!o)return;if(o.mode=='trade')st.mode='trade';for(const p of items){const q=Math.floor(o.list?.[p.id]);if(q>0)st.list[p.id]=Math.min(q,9999)}}catch{}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({mode:st.mode,list:st.list,placed}))}catch{}};
+const load=()=>{try{const o=JSON.parse(localStorage.getItem(KEY));if(!o)return;if(o.mode=='trade')st.mode='trade';if(o.placed?.number&&Date.now()-o.placed.at<864e5)placed=o.placed;for(const p of items){const q=Math.floor(o.list?.[p.id]);if(q>0)st.list[p.id]=Math.min(q,9999)}}catch{}};
+// ---- Placing an order. worker.mjs checks everything again and works out the total.
+const post=async(path,body)=>{const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return{status:r.status,body:await r.json()}};
+const wants=()=>Object.fromEntries(items.filter(listed).map(i=>[i.id,st.list[i.id]]));
+// Asks the inventory what is left. If it can't be reached, nothing is marked sold out and the order itself is checked later.
+let timer,turn=0,asked='';
+function look(){
+ if(JSON.stringify(wants())==asked)return;clearTimeout(timer);
+ timer=setTimeout(async()=>{const want=wants(),mine=++turn;try{const r=await post('/api/stock',{list:want});if(mine!=turn||r.status!=200)return;asked=JSON.stringify(want);const old=JSON.stringify(stock),was=items.map(off).join();stock=r.body.stock;if(JSON.stringify(stock)!=old){const at=document.activeElement?.id;grid();if(items.map(off).join()!=was)list();msg();if(at&&document.activeElement?.id!=at)$(at)?.focus()}}catch{}},350)}
+// Coming back to an open page asks again, so it doesn't keep showing old stock.
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){asked='';look()}});
+function done(){
+ const p=placed,z=p?.zelle;$('done').hidden=!p;document.querySelector('#order .split').hidden=!!p;document.querySelector('#order [data-rules]').hidden=!!p;$('order').querySelector('h2').textContent=p?p.payable?'Thank you. Your order is saved.':'Thank you. We have your request.':'Your order';if(!p)return;
+ const help=WA?`<a href="https://wa.me/${WA}?text=${encodeURIComponent(`Hello, I have a question about ${p.number}.`)}" target="_blank" rel="noopener">Message us on WhatsApp</a>`:'';
+ $('done').innerHTML=`<div class="slip"><p>${p.payable?'Order':'Request'} number</p><b class="num">${p.number}</b><p>Total with tax${p.fee?' and delivery':''}</p><b class="num">${usd(p.total)}</b></div>`+(p.payable?`<div class="slip pay"><h3>Pay ${usd(p.total)} by Zelle</h3>${z?.qr?`<img src="${z.qr}" alt="Zelle QR code for ${z.name}" width="240" height="240">`:'<p>We’ll send our Zelle QR code to your phone.</p>'}<ol>${z?.qr?`<li>Scan the code in your bank’s app${z.contact?`, or send to <strong>${z.contact}</strong>`:''}. On this phone? Take a screenshot, if your bank’s app can read a code from a photo, or message us for help.</li><li>Check that it shows ${z.name}.</li>`:''}<li>Write <strong>${p.number}</strong> in the payment note.</li><li>We’ll contact you to confirm your ${p.pickup?'pickup time and address':'delivery day'} once the payment arrives.</li></ol><p>We’re holding your items until ${new Date(p.at+864e5).toLocaleString('en-US',{weekday:'long',hour:'numeric',minute:'2-digit'})}.</p></div>`:`<div class="slip pay"><h3>Please don’t pay yet</h3><p>${p.meet?'We’ll call or message you to agree a place to meet, and then send you the payment details.':'We’ll check stock, then call or message you with the payment details.'}</p></div>`)+`<div class="row">${help}<button class="btn line" type="button" id="again">Start a new order</button></div>`;
+ $('again').onclick=()=>{placed=null;done();all();$('range').scrollIntoView()}}
+let key=null,sent='';
+$('send').onclick=async()=>{
+ if(busy)return;const v=i=>$(i).value.trim(),digits=v('contact').replace(/\D/g,'').length;
+ for(const[i,bad,why]of[['name',!v('name'),'Please enter your name.'],['contact',digits<10||digits>15,'Please enter your phone number with area code.'],['place',!st.pickup&&delivery().reason=='ok'&&!v('place'),'Please enter the address to deliver to.']]){$(i).setCustomValidity(bad?why:'');if(bad){$(i).reportValidity();return}}
+ const order={list:wants(),name:v('name'),contact:v('contact'),pickup:!!st.pickup,zip:v('zip'),address:v('place'),note:v('extra')},same=JSON.stringify(order);
+ // A second try of the same order keeps its key, so it can't be saved twice.
+ if(same!=sent){sent=same;key=crypto.randomUUID()}
+ busy=true;msg();let r;try{r=await post('/api/order',{...order,key})}catch{r={status:0}}busy=false;
+ if(r.status==200){placed={...r.body,at:Date.now()};st.list={};key=null;sent='';asked='';all();done();$('order').scrollIntoView();$('done').focus({preventScroll:true})}
+ else if(r.body?.error=='stock'){stock={...stock,...r.body.stock};asked='';all();$('list').scrollIntoView({block:'center'})}
+ else{down=true;msg();$('oops').scrollIntoView({block:'center'})}};
+for(const f of['name','contact','place'])$(f).addEventListener('input',()=>$(f).setCustomValidity(''));
 for(const g of['mode','kind'])$(g).onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(v){st[g]=v;all()}};
 $('grid').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;const i=b.dataset.id,q=(st.list[i]||0)+ +b.dataset.n;q>0?st.list[i]=Math.min(q,9999):delete st.list[i];all();($(b.id)||$('add-'+i)).focus()};
-$('list').addEventListener('input',e=>{st.list[e.target.dataset.id]=Math.min(9999,Math.max(1,Math.floor(+e.target.value)||1));msg()});
+$('list').addEventListener('input',e=>{st.list[e.target.dataset.id]=Math.min(9999,Math.max(1,Math.floor(+e.target.value)||1));msg();look()});
 $('list').addEventListener('change',list);
 $('list').onclick=e=>{const x=e.target.dataset.x;if(x){delete st.list[x];all()}};
 $('form').onsubmit=e=>e.preventDefault();
@@ -123,5 +160,5 @@ $('extra2').innerHTML=[460,436,412].map(y=>bowl(-110,y)).join('')+[494,400].map(
 $('stack').innerHTML=[0,1,2,3,4,5].map(n=>{const y=545-n*19;return`<path d="M110 ${y-12}Q150 ${y+22} 230 ${y+24}H430Q510 ${y+22} 550 ${y-12}z" fill="#bdb594"/><ellipse cx="330" cy="${y-14}" rx="222" ry="34" fill="url(#pu)"/>`}).join('')+'<ellipse cx="330" cy="438" rx="165" ry="21" fill="url(#inn)"/>';
 const hot=window.claude?.hot,start=d=>{if(d?.st){st=d.st;F.forEach(f=>$(f).value=d.f?.[f]||'')}all()};
 hot?.snapshot?.(()=>({st,f:Object.fromEntries(F.map(f=>[f,$(f).value]))}));
-load();all();hot?.ready?hot.ready(start):start(hot?.data);
+load();done();all();hot?.ready?hot.ready(start):start(hot?.data);
 }

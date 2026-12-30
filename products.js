@@ -24,6 +24,9 @@ const DELIVERY = {
   meet: { upToMiles: 50, minimum: 150 },
 };
 
+// Michigan sales tax added to each order, in percent.
+const TAX_PERCENT = 6;
+
 // type:          plate, bowl, cup or clam
 // size:          outside size, shown under the description. Leave '' to hide it.
 // perCase:       pieces in a full case, shown to business buyers. Use 0 to hide it.
@@ -34,6 +37,7 @@ const DELIVERY = {
 // microwaveSafe: true only if this is confirmed for that item
 // id:            any short unique name
 // available:     add `available: false` while you don't stock an item. It stays on the page but can't be ordered.
+//                Used only while the inventory app can't be reached. Otherwise the app decides.
 const PRODUCTS = [
   { id: 'p9', name: '9 in round plate', use: 'Everyday meals and buffets', type: 'plate', size: 'About 8.9 in across, 0.8 in deep', perPack: 50, perCase: 500, price: 6.49, drawing: 'plate', scale: 0.95, microwaveSafe: true },
   { id: 'p10', name: '10 in round plate', use: 'Full dinners', type: 'plate', size: 'About 9.8 in across, 0.7 in deep', perPack: 50, perCase: 500, price: 7.49, drawing: 'plate', scale: 1.05, microwaveSafe: true },
@@ -52,3 +56,4 @@ const PRODUCTS = [
   { id: 'c88', name: '8 × 8 in clamshell', use: 'Full meals to go', type: 'clam', size: '', perPack: 50, perCase: 200, price: 17.99, drawing: 'box', scale: 0.98, microwaveSafe: false },
   { id: 'c99', name: '9 × 9 in clamshell', use: 'Large meals to go', type: 'clam', size: '', perPack: 50, perCase: 200, price: 19.49, drawing: 'box', scale: 1.1, microwaveSafe: false }
 ];
+if (typeof module !== 'undefined') module.exports = { PRODUCTS, DELIVERY, TAX_PERCENT };

@@ -124,6 +124,12 @@ nav{flex:none}.logo svg{flex:none}#menu,button,a{-webkit-tap-highlight-color:tra
 #check{font-weight:600}#check:empty{display:none}#check.stop{background:var(--juice);color:#10281a;border-radius:14px;padding:12px 16px}
 .btn[aria-disabled],.btn:disabled{opacity:.5;cursor:not-allowed}
 #how{justify-self:start;color:var(--ink)}#instead{justify-self:start}#order .seg button[aria-pressed=true]{background:#08301d}
+[hidden]{display:none!important}
+#total{margin:0;display:grid;gap:8px}#total div{display:flex;justify-content:space-between}#total dd{margin:0}#total div:last-child{border-top:1px solid #ffffff55;padding-top:10px;font:700 26px/1.2 'Funnel Display',sans-serif}
+#buy,#talk{display:grid;gap:16px}#send{justify-self:stretch;min-height:60px;font-size:20px}#buy p{text-align:center}
+#done{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px;margin-top:32px;outline:0}#done .row{grid-column:1/-1;align-items:center;gap:24px}#done .row a{color:#fff}
+.slip{border-radius:28px;padding:28px;background:#08301d;display:grid;gap:8px;align-content:start}.slip .num{font:700 clamp(30px,5vw,44px)/1.1 'Funnel Display',sans-serif;margin-bottom:12px}.slip.pay{background:#fff;color:#10281a;gap:14px}.slip h3{font-size:28px}.slip ol{margin:0;padding-left:1.2em;display:grid;gap:8px}.slip img{border-radius:14px;height:auto}
+@media(max-width:700px){#done{grid-template-columns:minmax(0,1fr)}}
 
 /* Features */
 .feats{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px clamp(20px,3vw,40px)}

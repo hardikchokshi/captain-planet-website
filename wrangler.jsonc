@@ -3,10 +3,22 @@
   // Must match the Worker's name in the Cloudflare dashboard.
   "name": "captainplanetllc",
   "compatibility_date": "2026-12-29",
+  // Answers /api/stock and /api/order. Everything else is a file.
+  "main": "worker.mjs",
   "assets": {
     "directory": "./",
-    "not_found_handling": "404-page"
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
   },
-  // Lets Cloudflare build a preview for each pull request.
+  // Private link to the inventory app. Publish the inventory app's ShopOrders before this file, or publishing fails.
+  "services": [{ "binding": "ORDERS", "service": "captain-planet-operations", "entrypoint": "ShopOrders" }],
+  // Requests one visitor can make each minute.
+  "ratelimits": [
+    { "name": "STOCK_LIMIT", "namespace_id": "7001", "simple": { "limit": 40, "period": 60 } },
+    { "name": "ORDER_LIMIT", "namespace_id": "7002", "simple": { "limit": 6, "period": 60 } }
+  ],
+  // Lets Cloudflare build a preview for each pull request. Left empty on purpose: a preview must not
+  // reach the real inventory, so ordering there falls back to WhatsApp and email.
   "previews": {}
 }
