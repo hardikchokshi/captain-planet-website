@@ -4,7 +4,7 @@
 //
 // order: { zip, cents, unpriced, quote, pickup }
 //   cents:    order total before tax, in cents
-//   unpriced: true if the list has items without a price yet
+//   unpriced: true if the list has items without a price yet. They count as $0 toward a minimum.
 //   pickup:   true if the customer collects the order, so no distance or minimum applies
 //   quote:    true for a wholesale quote, which has no total yet
 // Returns { ok, payable, reason, miles, minimum, short, fee } with minimum, short and fee in cents.
@@ -47,13 +47,13 @@ function deliveryCheck(order, rules, zipPoints) {
   const zone = local || rules.minimums.find(m => miles <= m.upToMiles);
   if (!zone) {
     if (!rules.meet || miles > rules.meet.upToMiles) return { ok: false, payable: false, reason: 'too-far', miles };
-    const meet = total(rules.meet), can = !meet.short || !!order.quote || !!order.unpriced;
+    const meet = total(rules.meet), can = !meet.short || !!order.quote;
     return { ok: can, payable: false, reason: can ? 'meet' : 'under-meet', ...meet };
   }
   const sum = total(zone);
   if (order.quote) return { ok: true, payable: false, reason: 'quote', ...sum };
-  if (order.unpriced) return { ok: true, payable: false, reason: 'unpriced', ...sum };
   if (sum.short) return { ok: false, payable: false, reason: 'under-minimum', ...sum };
+  if (order.unpriced) return { ok: true, payable: false, reason: 'unpriced', ...sum };
   return { ok: true, payable: true, reason: 'ok', ...sum };
 }
 if (typeof module !== 'undefined') module.exports = deliveryCheck;
