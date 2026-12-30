@@ -54,6 +54,8 @@ function list(){
  const on=items.filter(listed);
  const out=items.filter(i=>st.list[i.id]&&off(i)).map(i=>`<div class="off"><span>${i.n} is ${gone(i)?'sold out':'not available right now'}, so it’s not included.</span><button type="button" data-x="${i.id}" aria-label="Remove ${i.n}">Remove</button></div>`).join('');
  $('list').innerHTML=out+(on.length?on.map(i=>`<div><span>${i.n}</span><input type="number" min="1" max="9999" id="q-${i.id}" data-id="${i.id}" value="${st.list[i.id]}" aria-label="Number of ${unit(2)}, ${i.n}">${unit(st.list[i.id])}${st.mode=='home'?`<b>${i.cents?usd(i.cents*st.list[i.id]):'Ask'}</b>`:''}<button type="button" data-x="${i.id}" aria-label="Remove ${i.n}">Remove</button></div>`).join('')+(st.mode=='home'?'':'<p>We’ll reply with a price for this quantity.</p>'):'<p>Nothing added yet. <a href="#range">Pick from the range</a>, or just write to us below.</p>')}
+// An email link does nothing on a computer with no email app set up, so computers get a Gmail link too.
+const GMAIL='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(EMAIL);
 const WA=SITE.whatsapp&&PHONE?PHONE.replace(/\D/g,''):'';
 const dollars=c=>c%100?usd(c):'$'+(c/100).toLocaleString('en-US');
 const zones=DELIVERY.minimums,far=zones.at(-1).upToMiles;
@@ -95,10 +97,10 @@ function msg(){
  const v=i=>$(i).value.trim();
  $('msg').value=['Hello Captain Planet LLC,','',on.length?st.mode=='home'?'I’d like to order:':'I’d like a wholesale quote for:':'I have a question about your products.',...on.map(i=>`- ${i.n}: ${st.list[i.id]} ${unit(st.list[i.id])}${i.per?` (${(st.list[i.id]*i.per).toLocaleString('en-US')} pieces)`:''}${st.mode=='home'?', '+(i.cents?usd(i.cents*st.list[i.id]):'please send price'):''}`),on.length&&st.mode=='home'&&`Subtotal before tax: ${usd(sum())}${ask()?' (without items to be priced)':''}`,'',st.pickup?`Pickup in ${DELIVERY.pickup}`:(v('place')||v('zip'))&&(d?.reason=='meet'?'My area: ':'Deliver to: ')+[v('place'),v('zip')].filter(Boolean).join(' ')+(d?.ok?` (${about(d)} away)`:''),d?.ok&&d.fee!=null&&d.reason!='quote'&&`Delivery: ${d.fee?usd(d.fee):'free'}`,d?.reason=='meet'&&'Request: can we meet at a pickup point closer to me? I’ll wait to pay until we agree the place.',v('extra'),v('name')&&'Name: '+v('name'),v('contact')&&'Contact: '+v('contact')].filter((x,n,a)=>x||n==1||(n>2&&x===''&&/^(- |Subtotal)/.test(a[n-1]||''))).join('\n');
  $('say').textContent='';save();
- for(const b of[$('wa'),$('mail')]){if(stop){b.setAttribute('aria-disabled','true');b.removeAttribute('href')}else b.removeAttribute('aria-disabled')}
+ for(const b of[$('wa'),$('gmail'),$('mail')]){if(stop){b.setAttribute('aria-disabled','true');b.removeAttribute('href')}else b.removeAttribute('aria-disabled')}
  if(stop)return;
  if(WA)$('wa').href=`https://wa.me/${WA}?text=${encodeURIComponent($('msg').value)}`;
- if(EMAIL)$('mail').href=`mailto:${EMAIL}?subject=${encodeURIComponent('Order inquiry')}&body=${encodeURIComponent($('msg').value)}`}
+ if(EMAIL){const about=encodeURIComponent('Order inquiry'),body=encodeURIComponent($('msg').value);$('gmail').href=`${GMAIL}&su=${about}&body=${body}`;$('mail').href=`mailto:${EMAIL}?subject=${about}&body=${body}`}}
 const all=()=>{grid();list();msg();look()};
 const KEY='captain-planet-order-2';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({mode:st.mode,list:st.list,placed}))}catch{}};
@@ -143,9 +145,12 @@ $('how').onclick=e=>{const b=e.target.closest('button');if(b){st.pickup=!!b.data
 $('instead').onclick=()=>{st.pickup=true;msg();$('pick').focus()};
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{st.mode=b.dataset.go;all();$('range').scrollIntoView()});
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('msg').value);$('say').textContent='Copied. Paste it into an email or text to us.'}catch{$('msg').select();$('say').textContent='Message selected. Press Ctrl+C or Cmd+C to copy it.'}};
-$('mail').hidden=!EMAIL;$('wa').hidden=!WA;
+$('mail').onclick=()=>{if($('mail').href)$('say').textContent=`If no email opened, press Copy message and send it to ${EMAIL}.`};
+// While the order can't be sent yet, these buttons lead to the reason instead of doing nothing.
+for(const i of['wa','gmail','mail'])$(i).addEventListener('click',()=>{if($(i).href)return;$('check').scrollIntoView({block:'center'});const d=delivery();if(d&&!d.ok&&!st.pickup)$('zip').focus({preventScroll:true})});
+$('gmail').hidden=$('mail').hidden=!EMAIL;$('wa').hidden=!WA;
 const links=[EMAIL&&['mailto:'+EMAIL,EMAIL],PHONE&&['tel:'+PHONE.replace(/[^+\d]/g,''),PHONE]].filter(Boolean);
-for(const box of[$('reach'),$('foot')]){box.replaceChildren(...links.map(([h,t])=>{const a=document.createElement('a');a.href=h;a.textContent=t;return a}))}
+for(const box of[$('reach'),$('foot')]){box.replaceChildren(...links.map(([h,t])=>{const a=document.createElement('a');a.href=h;a.textContent=t;return a}));if(EMAIL){const g=document.createElement('a');g.href=GMAIL;g.target='_blank';g.rel='noopener';g.className='ondesk';g.textContent='Write to us in Gmail';box.children[0].after(g)}}
 if(!links.length)$('reach').textContent='Email and phone will appear here before launch.';
 const menu=o=>{$('menu').setAttribute('aria-expanded',o);$('links').classList.toggle('open',o)};
 $('menu').onclick=()=>menu($('menu').getAttribute('aria-expanded')!='true');
