@@ -1,0 +1,10 @@
+{
+  // Cloudflare publishes the top folder of this repository. No build step.
+  // Must match the Worker's name in the Cloudflare dashboard.
+  "name": "captainplanetllc",
+  "compatibility_date": "2026-12-29",
+  "assets": {
+    "directory": "./",
+    "not_found_handling": "404-page"
+  }
+}
