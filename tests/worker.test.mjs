@@ -29,7 +29,7 @@ test('bad orders are refused', async () => {
 });
 test('limits and outages are reported, so the page can fall back to a message', async () => { assert.equal((await shop({ ORDER_LIMIT: { limit: async () => ({ success: false }) } }).send('/api/order', good)).status, 429); assert.equal((await shop({ ORDERS: undefined }).send('/api/order', good)).status, 503); assert.equal((await shop({ ORDERS: { place: async () => { throw Error('x'); } } }).send('/api/order', good)).status, 503); });
 test('a delivery charge is added to the total and passed on, and pickup never has one', async t => {
-  const zone = catalog.DELIVERY.minimums.at(-1); was = zone.fee; zone.fee = 10; t.after(() => { zone.fee = was; });
+  const zone = catalog.DELIVERY.minimums.at(-1), was = zone.fee; zone.fee = 10; t.after(() => { zone.fee = was; });
   const s = shop(), far = { ...good, pickup: false, zip: '48170', address: '1 Test St, Plymouth', list: { p9: 20 } };
   const r = await s.send('/api/order', far); assert.equal(r.body.total, 12980 + 779 + 1000); assert.equal(s.calls[0].fee, 1000);
   assert.equal((await s.send('/api/order', { ...far, pickup: true })).body.total, 12980 + 779);
