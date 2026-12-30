@@ -36,7 +36,7 @@ The product cards follow the inventory: an item is sold out when the app has non
 - The Zelle code is in the inventory app's private repository, in `worker/zelle.ts`. The shop receives it only with an order that is ready for payment.
 - A new product also needs a line in the inventory app's `app/shop-products.mjs`.
 - If saving fails, the page offers a WhatsApp or email message instead. Pull request previews always do this, because they are not linked to the real inventory.
-- **Send email** sends the message from the shop to the business inbox through Cloudflare Email Sending (`/api/message` in `worker.mjs`). It works whatever email app the customer has. If it fails, the page says so and offers WhatsApp and Copy message. Previews don't send email, so they always show that.
+- **Send email** sends the message from the shop to the business inbox through Cloudflare Email Sending (`/api/message` in `worker.mjs`). It works whatever email app the customer has. If it fails, the page says so and offers WhatsApp and the phone number. Previews don't send email, so they always show that.
 - Publish the inventory app first. Publishing the shop fails if the app has no `ShopOrders`.
 
 ## Hosting

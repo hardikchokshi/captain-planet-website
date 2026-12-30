@@ -84,7 +84,7 @@ function msg(){
  if($('check').textContent!=said)$('check').textContent=said;
  for(const b of $('how').children)b.setAttribute('aria-pressed',!!b.dataset.v==!!st.pickup);
  $('where').hidden=!!st.pickup;$('instead').hidden=!DELIVERY.pickup||!['under-minimum','under-meet','meet','too-far','unknown-zip'].includes(d?.reason);
- $('check').className=stop?'stop':'';$('copy').disabled=stop;
+ $('check').className=stop?'stop':'';
  const c=on.length;$('count').textContent=c?`Order (${c})`:'Order';
  const tax=Math.round(sum()*TAX_PERCENT/100),fee=d?.ok?d.fee:null; // null: no charge set, so nothing is shown
  $('total').hidden=!home;$('total').innerHTML=home?[['Subtotal',sum()],[`Sales tax (${TAX_PERCENT}%)`,tax],...(fee==null?[]:[['Delivery',fee]]),['Total',sum()+tax+(fee||0)]].map(([t,n])=>`<div><dt>${t}</dt><dd>${t=='Delivery'&&!n?'Free':usd(n)}</dd></div>`).join(''):'';
@@ -143,7 +143,6 @@ $('how').hidden=!DELIVERY.pickup;$('pick').textContent=`Pick up in ${DELIVERY.pi
 $('how').onclick=e=>{const b=e.target.closest('button');if(b){st.pickup=!!b.dataset.v;msg()}};
 $('instead').onclick=()=>{st.pickup=true;msg();$('pick').focus()};
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{st.mode=b.dataset.go;all();$('range').scrollIntoView()});
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('msg').value);$('say').textContent='Copied. Paste it into an email or text to us.'}catch{$('msg').select();$('say').textContent='Message selected. Press Ctrl+C or Cmd+C to copy it.'}};
 // While the order can't be sent yet, these buttons lead to the reason instead of doing nothing.
 const why=()=>{$('check').scrollIntoView({block:'center'});const d=delivery();if(d&&!d.ok&&!st.pickup)$('zip').focus({preventScroll:true})};
 $('wa').addEventListener('click',()=>{if(!$('wa').href)why()});
@@ -156,7 +155,7 @@ $('mail').onclick=async()=>{
  mailing=true;$('mail').disabled=true;$('mail').textContent='Sending…';$('say').textContent='';
  const text=$('msg').value;let r;try{r=await post('/api/message',{text,name:v('name'),contact:c,trap:$('trap').value})}catch{r={status:0}}
  mailing=false;const ok=r.status==200;$('mail').textContent=ok?'Email sent':'Send email';$('mail').disabled=ok&&$('msg').value==text;
- $('say').textContent=ok?`Sent. We’ll reply to ${c}.`:r.status==429?'Please wait a minute, then try again.':`We couldn’t send your email just now. Please use WhatsApp, or press Copy message and send it to ${EMAIL}.`};
+ $('say').textContent=ok?`Sent. We’ll reply to ${c}.`:r.status==429?'Please wait a minute, then try again.':`We couldn’t send your email just now. Please ${WA?'send it on WhatsApp, or ':''}call or text us at ${PHONE}.`};
 $('mail').hidden=!EMAIL;$('wa').hidden=!WA;
 const links=[EMAIL&&['mailto:'+EMAIL,EMAIL],PHONE&&['tel:'+PHONE.replace(/[^+\d]/g,''),PHONE]].filter(Boolean);
 for(const box of[$('reach'),$('foot')]){box.replaceChildren(...links.map(([h,t])=>{const a=document.createElement('a');a.href=h;a.textContent=t;return a}))}
