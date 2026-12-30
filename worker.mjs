@@ -28,11 +28,14 @@ async function visitorOf(request) {
   return [...new Uint8Array(hash)].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
+// An item marked `available: false` is offered only once the inventory has a real count for it.
+const settle = answer => Object.fromEntries(Object.entries(answer).map(([id, word]) => [id, word === 'ask' && PRODUCTS.find(p => p.id === id)?.available === false ? 'none' : word]));
+
 async function stock(body, env) {
   const lines = readList(body.list);
   if (!lines) return reply({ error: 'invalid' }, 400);
   const wanted = Object.fromEntries(lines.map(line => [line.id, line]));
-  return reply({ stock: await env.ORDERS.check(PRODUCTS.map(p => wanted[p.id] || { id: p.id, packs: 1, perPack: p.perPack })) });
+  return reply({ stock: settle(await env.ORDERS.check(PRODUCTS.map(p => wanted[p.id] || { id: p.id, packs: 1, perPack: p.perPack }))) });
 }
 
 async function order(body, env, visitor) {
@@ -43,6 +46,11 @@ async function order(body, env, visitor) {
   const address = pickup ? '' : text(body.address, 160);
   if (!delivery.ok) return reply({ error: 'delivery' }, 409);
   if (delivery.reason === 'ok' && !address) return reply({ error: 'invalid' }, 400);
+  const doubtful = lines.filter(line => PRODUCTS.find(p => p.id === line.id).available === false);
+  if (doubtful.length) {
+    const known = settle(await env.ORDERS.check(doubtful));
+    if (Object.values(known).includes('none')) return reply({ error: 'stock', stock: known }, 409);
+  }
   const fee = delivery.fee || 0;
   const placed = await env.ORDERS.place({ key, name, contact, pickup, zip, city: address, note: text(body.note, 500), lines, visitor, meet: delivery.reason === 'meet', fee, miles: delivery.miles === undefined ? null : Math.max(1, Math.round(delivery.miles)) });
   if (!placed.ok) return placed.reason === 'stock' ? reply({ error: 'stock', stock: placed.stock }, 409) : reply({ error: 'unavailable' }, 503);

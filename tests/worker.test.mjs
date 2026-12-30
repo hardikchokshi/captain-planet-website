@@ -35,3 +35,9 @@ test('a delivery charge is added to the total and passed on, and pickup never ha
   assert.equal((await s.send('/api/order', { ...far, pickup: true })).body.total, 12980 + 779);
   assert.equal((await s.send('/api/order', { ...far, zip: '48188' })).body.fee, 0);
 });
+test('an item marked not available can be ordered only once the inventory has a count for it', async () => {
+  const answer = word => shop({ ORDERS: { check: async lines => Object.fromEntries(lines.map(x => [x.id, word])), place: async () => ({ ok: true, number: 'CP-1', review: '' }) } }), list = { cup16: 1 };
+  const unknown = await answer('ask').send('/api/stock', { list }); assert.equal(unknown.body.stock.cup16, 'none'); assert.equal(unknown.body.stock.p9, 'ask');
+  assert.deepEqual((await answer('ask').send('/api/order', { ...good, list })).body, { error: 'stock', stock: { cup16: 'none' } });
+  assert.equal((await answer('ok').send('/api/order', { ...good, list })).status, 200);
+});

@@ -37,7 +37,7 @@ const TAX_PERCENT = 6;
 // microwaveSafe: true only if this is confirmed for that item
 // id:            any short unique name
 // available:     add `available: false` while you don't stock an item. It stays on the page but can't be ordered.
-//                Used only while the inventory app can't be reached. Otherwise the app decides.
+//                Used while the inventory app can't be reached or has no count for the item. Otherwise the app decides.
 const PRODUCTS = [
   { id: 'p9', name: '9 in round plate', use: 'Everyday meals and buffets', type: 'plate', size: 'About 8.9 in across, 0.8 in deep', perPack: 50, perCase: 500, price: 6.49, drawing: 'plate', scale: 0.95, microwaveSafe: true },
   { id: 'p10', name: '10 in round plate', use: 'Full dinners', type: 'plate', size: 'About 9.8 in across, 0.7 in deep', perPack: 50, perCase: 500, price: 7.49, drawing: 'plate', scale: 1.05, microwaveSafe: true },
