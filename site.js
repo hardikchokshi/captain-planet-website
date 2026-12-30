@@ -1,7 +1,7 @@
 {
 const {email:EMAIL,phone:PHONE}=SITE,items=PRODUCTS.map(p=>({id:p.id,k:p.type,d:p.drawing,s:p.scale,mw:p.microwaveSafe,n:p.name,u:p.use,per:p.perPack,cents:Math.round(p.price*100),size:p.size,box:p.perCase}));
 const usd=c=>(c/100).toLocaleString('en-US',{style:'currency',currency:'USD'});
-const $=i=>document.getElementById(i),F=['name','contact','place','extra'];
+const $=i=>document.getElementById(i),F=['name','contact','zip','place','extra'];
 const cats=[['all','All products'],['plate','Plates'],['bowl','Bowls'],['cup','Cups'],['clam','Clamshells']];
 const cmp=[['Made from','Fiber left over from pressing sugarcane','Polystyrene, a plastic made from oil and gas','Wood fiber, often with a thin plastic lining'],
 ['Hot food','Commonly used for hot meals','Can soften with very hot or oily food','Depends on the lining'],
@@ -48,11 +48,31 @@ function list(){
  const on=items.filter(i=>st.list[i.id]);
  $('list').innerHTML=on.length?on.map(i=>`<div><span>${i.n}</span><input type="number" min="1" max="9999" id="q-${i.id}" data-id="${i.id}" value="${st.list[i.id]}" aria-label="Number of ${unit(2)}, ${i.n}">${unit(st.list[i.id])}${st.mode=='home'?`<b>${i.cents?usd(i.cents*st.list[i.id]):'Ask'}</b>`:''}<button type="button" data-x="${i.id}" aria-label="Remove ${i.n}">Remove</button></div>`).join('')+(st.mode=='home'?`<p id="sum"><span>Subtotal before tax${ask()?', without items to be priced':''}</span><b>${usd(sum())}</b></p>`:'<p>We’ll reply with a price for this quantity.</p>'):'<p>Nothing added yet. <a href="#range">Pick from the range</a>, or just write to us below.</p>'}
 const WA=SITE.whatsapp&&PHONE?PHONE.replace(/\D/g,''):'';
+const dollars=c=>c%100?usd(c):'$'+(c/100).toLocaleString('en-US');
+const zones=DELIVERY.minimums,far=zones.at(-1).upToMiles;
+const rules=`Minimum order for delivery: ${zones.map((z,n)=>`${dollars(z.minimum*100)} ${n?'up to':'within'} ${z.upToMiles} miles`).join(', ')} from ZIP ${DELIVERY.fromZip} in Canton. We don’t ship or deliver farther than ${far} miles.`;
+document.querySelectorAll('[data-rules]').forEach(p=>p.textContent=rules);
+// Questions with nothing on the list can always be sent.
+const delivery=()=>Object.keys(st.list).length?deliveryCheck({zip:$('zip').value,cents:sum(),unpriced:ask(),quote:st.mode=='trade'},DELIVERY,ZIP_POINTS):null;
+const about=d=>`about ${Math.max(1,Math.round(d.miles))} ${Math.round(d.miles)>1?'miles':'mile'}`;
+const told=d=>({
+'no-zip':()=>'Enter your 5-digit delivery ZIP code to see if we deliver to you.',
+'unknown-zip':()=>'We couldn’t find that ZIP code. Please check it, and use a street address ZIP, not a PO box. If it’s right, call or email us.',
+'too-far':()=>`Sorry, we don’t deliver to that ZIP code. We deliver up to ${far} miles from Canton and don’t ship.`,
+'under-minimum':()=>`The minimum order for your ZIP code is ${dollars(d.minimum)}. Add ${usd(d.short)} more to send this order.`,
+unpriced:()=>`We deliver to you. The minimum order for your ZIP code is ${dollars(d.minimum)}, and we’ll check it once we’ve priced every item.`,
+quote:()=>'We deliver to your ZIP code. We’ll reply with a price and confirm delivery.',
+ok:()=>`We deliver to you, and your order meets the ${dollars(d.minimum)} minimum.`}[d.reason]());
 function msg(){
+ const d=delivery(),stop=!!d&&!d.ok,said=d?told(d):'';
+ if($('check').textContent!=said)$('check').textContent=said;
+ $('check').className=stop?'stop':'';$('copy').disabled=stop;
  const c=Object.keys(st.list).length;$('count').textContent=c?`Order (${c})`:'Order';
  const on=items.filter(i=>st.list[i.id]),v=i=>$(i).value.trim();
- $('msg').value=['Hello Captain Planet LLC,','',on.length?st.mode=='home'?'I’d like to order:':'I’d like a wholesale quote for:':'I have a question about your products.',...on.map(i=>`- ${i.n}: ${st.list[i.id]} ${unit(st.list[i.id])}${i.per?` (${(st.list[i.id]*i.per).toLocaleString('en-US')} pieces)`:''}${st.mode=='home'?', '+(i.cents?usd(i.cents*st.list[i.id]):'please send price'):''}`),on.length&&st.mode=='home'&&`Subtotal before tax: ${usd(sum())}${ask()?' (without items to be priced)':''}`,'',v('place')&&'Deliver to: '+v('place'),v('extra'),v('name')&&'Name: '+v('name'),v('contact')&&'Contact: '+v('contact')].filter((x,n,a)=>x||n==1||(n>2&&x===''&&/^(- |Subtotal)/.test(a[n-1]||''))).join('\n');
+ $('msg').value=['Hello Captain Planet LLC,','',on.length?st.mode=='home'?'I’d like to order:':'I’d like a wholesale quote for:':'I have a question about your products.',...on.map(i=>`- ${i.n}: ${st.list[i.id]} ${unit(st.list[i.id])}${i.per?` (${(st.list[i.id]*i.per).toLocaleString('en-US')} pieces)`:''}${st.mode=='home'?', '+(i.cents?usd(i.cents*st.list[i.id]):'please send price'):''}`),on.length&&st.mode=='home'&&`Subtotal before tax: ${usd(sum())}${ask()?' (without items to be priced)':''}`,'',(v('place')||v('zip'))&&'Deliver to: '+[v('place'),v('zip')].filter(Boolean).join(' ')+(d?.ok?` (${about(d)} away)`:''),d?.reason=='unpriced'&&`Delivery minimum: ${dollars(d.minimum)}, to check once everything is priced`,v('extra'),v('name')&&'Name: '+v('name'),v('contact')&&'Contact: '+v('contact')].filter((x,n,a)=>x||n==1||(n>2&&x===''&&/^(- |Subtotal)/.test(a[n-1]||''))).join('\n');
  $('say').textContent='';save();
+ for(const b of[$('wa'),$('mail')]){if(stop){b.setAttribute('aria-disabled','true');b.removeAttribute('href')}else b.removeAttribute('aria-disabled')}
+ if(stop)return;
  if(WA)$('wa').href=`https://wa.me/${WA}?text=${encodeURIComponent($('msg').value)}`;
  if(EMAIL)$('mail').href=`mailto:${EMAIL}?subject=${encodeURIComponent('Order inquiry')}&body=${encodeURIComponent($('msg').value)}`}
 const all=()=>{grid();list();msg()};

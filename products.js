@@ -8,6 +8,19 @@ const SITE = {
   whatsapp: true, // false hides the "Send on WhatsApp" button
 };
 
+// Delivery rules. Distance is a straight line from fromZip to the middle of the customer's ZIP code.
+// minimum:    smallest order, in dollars before tax, up to that many miles
+// The last line is also the farthest you deliver. Keep the lines in order of distance.
+const DELIVERY = {
+  fromZip: '48188',
+  minimums: [
+    { upToMiles: 5, minimum: 50 },
+    { upToMiles: 10, minimum: 75 },
+    { upToMiles: 20, minimum: 100 },
+    { upToMiles: 50, minimum: 150 },
+  ],
+};
+
 // type:          plate, bowl, cup or clam
 // size:          outside size, shown under the description. Leave '' to hide it.
 // perCase:       pieces in a full case, shown to business buyers. Use 0 to hide it.

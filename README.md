@@ -2,7 +2,9 @@
 
 Static website for Captain Planet LLC: bagasse plates, bowls and clamshells, plus paper ripple cups. There is no build step.
 
-- `products.js`: contact details and products. This is the only file to edit for everyday changes.
+- `products.js`: contact details, delivery rules and products. This is the only file to edit for everyday changes.
+- `delivery.js`: checks the customer's ZIP code and order total against the delivery rules in `products.js`
+- `zips.js`: location of each ZIP code near Canton
 - `index.html`: page text and sections
 - `catalogue.html`: sends old catalogue links to the products on the home page
 - `site.js`: product tiles, order list, comparison table and the "Who we supply" lists

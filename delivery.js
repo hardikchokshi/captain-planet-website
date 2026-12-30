@@ -1,0 +1,41 @@
+// Decides whether an order can be delivered. The rules are in products.js (DELIVERY).
+// Nothing here touches the page, so online payment can use the same check later.
+// A payment server must work out the order total itself, never take it from the browser.
+//
+// order: { zip, cents, unpriced, quote }
+//   cents:    order total before tax, in cents
+//   unpriced: true if the list has items without a price yet
+//   quote:    true for a wholesale quote, which has no total yet
+// Returns { ok, reason, miles, minimum, short } with minimum and short in cents.
+//   reason: 'ok', 'quote', 'unpriced', 'no-zip', 'unknown-zip', 'too-far' or 'under-minimum'
+function deliveryCheck(order, rules, zipPoints) {
+  const zip = (/^\s*(\d{5})(?:-?\d{4})?\s*$/.exec(order.zip) || [])[1];
+  if (!zip) return { ok: false, reason: 'no-zip' };
+
+  const points = {};
+  for (const line of zipPoints.trim().split('\n')) {
+    const [code, lat, lon] = line.split(' ');
+    points[code] = [+lat, +lon];
+  }
+  const from = points[rules.fromZip], to = points[zip];
+  if (!from) throw new Error('DELIVERY.fromZip is not in zips.js');
+  if (!to) {
+    // zips.js holds every ZIP area for the prefixes in reach, so any other prefix is too far.
+    const near = Object.keys(points).some(code => code.slice(0, 3) === zip.slice(0, 3));
+    return { ok: false, reason: near ? 'unknown-zip' : 'too-far' };
+  }
+
+  const rad = Math.PI / 180;
+  const h = Math.sin((to[0] - from[0]) * rad / 2) ** 2 +
+    Math.cos(from[0] * rad) * Math.cos(to[0] * rad) * Math.sin((to[1] - from[1]) * rad / 2) ** 2;
+  const miles = 2 * 3958.8 * Math.asin(Math.sqrt(h));
+
+  const zone = rules.minimums.find(m => miles <= m.upToMiles);
+  if (!zone) return { ok: false, reason: 'too-far', miles };
+  const minimum = Math.round(zone.minimum * 100), short = Math.max(0, minimum - order.cents);
+  if (order.quote) return { ok: true, reason: 'quote', miles, minimum, short: 0 };
+  if (!short) return { ok: true, reason: 'ok', miles, minimum, short };
+  if (order.unpriced) return { ok: true, reason: 'unpriced', miles, minimum, short };
+  return { ok: false, reason: 'under-minimum', miles, minimum, short };
+}
+if (typeof module !== 'undefined') module.exports = deliveryCheck;
