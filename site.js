@@ -50,7 +50,8 @@ function list(){
 const WA=SITE.whatsapp&&PHONE?PHONE.replace(/\D/g,''):'';
 const dollars=c=>c%100?usd(c):'$'+(c/100).toLocaleString('en-US');
 const zones=DELIVERY.minimums,far=zones.at(-1).upToMiles;
-const rules=`Minimum order for delivery: ${zones.map((z,n)=>`${dollars(z.minimum*100)} ${n?'up to':'within'} ${z.upToMiles} miles`).join(', ')} from ZIP ${DELIVERY.fromZip} in Canton. We don’t ship.${DELIVERY.meet?` Farther away, up to ${DELIVERY.meet.upToMiles} miles, orders of ${dollars(DELIVERY.meet.minimum*100)} or more can ask to meet us at a pickup point closer to you. We agree the place before you pay.`:''}${DELIVERY.pickup?` Pick up in ${DELIVERY.pickup} instead and there is no minimum.`:''}`;
+const local=DELIVERY.local,free=local&&!local.fee;
+const rules=`${free?`Delivery in ${local.town} (${local.zips.join(', ')}) is free on orders of ${dollars(local.minimum*100)} or more. `:''}Minimum order for delivery${free?' elsewhere':''}: ${zones.map((z,n)=>`${dollars(z.minimum*100)} ${n?'up to':'within'} ${z.upToMiles} miles`).join(', ')} from ZIP ${DELIVERY.fromZip} in Canton. We don’t ship.${DELIVERY.meet?` Farther away, up to ${DELIVERY.meet.upToMiles} miles, orders of ${dollars(DELIVERY.meet.minimum*100)} or more can ask to meet us at a pickup point closer to you. We agree the place before you pay.`:''}${DELIVERY.pickup?` Pick up in ${DELIVERY.pickup} instead and there is no minimum.`:''}`;
 document.querySelectorAll('[data-rules]').forEach(p=>p.textContent=rules);
 // Questions with nothing on the list can always be sent.
 const delivery=()=>Object.keys(st.list).length?deliveryCheck({zip:$('zip').value,cents:sum(),unpriced:ask(),quote:st.mode=='trade',pickup:st.pickup},DELIVERY,ZIP_POINTS):null;
@@ -61,11 +62,11 @@ const told=d=>({
 'too-far':()=>`Sorry, that ZIP code is too far for us. We deliver up to ${far} miles from Canton and don’t ship.`,
 'under-meet':()=>`We deliver up to ${far} miles from Canton, and your ZIP code is ${about(d)} away. Add ${usd(d.short)} more to ask us to meet you at a pickup point closer to you.`,
 meet:()=>`We don’t deliver to your ZIP code, but we may be able to meet you at a pickup point closer to you. Send this as a request, and please don’t pay until we’ve agreed the place.`,
-'under-minimum':()=>`The minimum order for your ZIP code is ${dollars(d.minimum)}. Add ${usd(d.short)} more to send this order.`,
+'under-minimum':()=>d.fee===0?`Delivery to you is free on orders of ${dollars(d.minimum)} or more. Add ${usd(d.short)} more to send this order.`:`The minimum order for your ZIP code is ${dollars(d.minimum)}. Add ${usd(d.short)} more to send this order.`,
 unpriced:()=>d.short?`We deliver to you. The minimum order for your ZIP code is ${dollars(d.minimum)}, and we’ll check it once we’ve priced every item.`:'We deliver to you. We’ll reply with the price of every item.',
 pickup:()=>`Pick up in ${DELIVERY.pickup}, with no minimum order. We’ll send you the address and a time when we confirm.`,
 quote:()=>'We deliver to your ZIP code. We’ll reply with a price and confirm delivery.',
-ok:()=>`We deliver to you, and your order meets the ${dollars(d.minimum)} minimum.`}[d.reason]());
+ok:()=>d.fee===0?`Delivery to you is free, and your order meets the ${dollars(d.minimum)} minimum.`:`We deliver to you, and your order meets the ${dollars(d.minimum)} minimum.`}[d.reason]());
 function msg(){
  const d=delivery(),stop=!!d&&!d.ok,said=d?told(d):'';
  if($('check').textContent!=said)$('check').textContent=said;
@@ -74,7 +75,7 @@ function msg(){
  $('check').className=stop?'stop':'';$('copy').disabled=stop;
  const c=Object.keys(st.list).length;$('count').textContent=c?`Order (${c})`:'Order';
  const on=items.filter(i=>st.list[i.id]),v=i=>$(i).value.trim();
- $('msg').value=['Hello Captain Planet LLC,','',on.length?st.mode=='home'?'I’d like to order:':'I’d like a wholesale quote for:':'I have a question about your products.',...on.map(i=>`- ${i.n}: ${st.list[i.id]} ${unit(st.list[i.id])}${i.per?` (${(st.list[i.id]*i.per).toLocaleString('en-US')} pieces)`:''}${st.mode=='home'?', '+(i.cents?usd(i.cents*st.list[i.id]):'please send price'):''}`),on.length&&st.mode=='home'&&`Subtotal before tax: ${usd(sum())}${ask()?' (without items to be priced)':''}`,'',st.pickup?`Pickup in ${DELIVERY.pickup}`:(v('place')||v('zip'))&&(d?.reason=='meet'?'My area: ':'Deliver to: ')+[v('place'),v('zip')].filter(Boolean).join(' ')+(d?.ok?` (${about(d)} away)`:''),d?.reason=='meet'&&'Request: can we meet at a pickup point closer to me? I’ll wait to pay until we agree the place.',d?.reason=='unpriced'&&d.short&&`Delivery minimum: ${dollars(d.minimum)}, to check once everything is priced`,v('extra'),v('name')&&'Name: '+v('name'),v('contact')&&'Contact: '+v('contact')].filter((x,n,a)=>x||n==1||(n>2&&x===''&&/^(- |Subtotal)/.test(a[n-1]||''))).join('\n');
+ $('msg').value=['Hello Captain Planet LLC,','',on.length?st.mode=='home'?'I’d like to order:':'I’d like a wholesale quote for:':'I have a question about your products.',...on.map(i=>`- ${i.n}: ${st.list[i.id]} ${unit(st.list[i.id])}${i.per?` (${(st.list[i.id]*i.per).toLocaleString('en-US')} pieces)`:''}${st.mode=='home'?', '+(i.cents?usd(i.cents*st.list[i.id]):'please send price'):''}`),on.length&&st.mode=='home'&&`Subtotal before tax: ${usd(sum())}${ask()?' (without items to be priced)':''}`,'',st.pickup?`Pickup in ${DELIVERY.pickup}`:(v('place')||v('zip'))&&(d?.reason=='meet'?'My area: ':'Deliver to: ')+[v('place'),v('zip')].filter(Boolean).join(' ')+(d?.ok?` (${about(d)} away)`:''),d?.fee===0&&d.ok&&'Delivery: free',d?.reason=='meet'&&'Request: can we meet at a pickup point closer to me? I’ll wait to pay until we agree the place.',d?.reason=='unpriced'&&d.short&&`Delivery minimum: ${dollars(d.minimum)}, to check once everything is priced`,v('extra'),v('name')&&'Name: '+v('name'),v('contact')&&'Contact: '+v('contact')].filter((x,n,a)=>x||n==1||(n>2&&x===''&&/^(- |Subtotal)/.test(a[n-1]||''))).join('\n');
  $('say').textContent='';save();
  for(const b of[$('wa'),$('mail')]){if(stop){b.setAttribute('aria-disabled','true');b.removeAttribute('href')}else b.removeAttribute('aria-disabled')}
  if(stop)return;

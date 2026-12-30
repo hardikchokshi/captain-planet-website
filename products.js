@@ -9,6 +9,7 @@ const SITE = {
 };
 
 // Delivery rules. Distance is a straight line from fromZip to the middle of the customer's ZIP code.
+// local:      your own town, by ZIP code instead of miles. fee is the delivery charge in dollars, 0 for free.
 // minimum:    smallest order, in dollars before tax, up to that many miles
 // The last line is also the farthest you deliver. Keep the lines in order of distance.
 // meet:       past that, orders of at least `minimum` can ask to meet at a pickup point closer to the customer.
@@ -16,6 +17,7 @@ const SITE = {
 const DELIVERY = {
   fromZip: '48188',
   pickup: 'Canton', // town shown for pickup, any order size. Use '' to stop offering pickup.
+  local: { town: 'Canton', zips: ['48187', '48188'], minimum: 25, fee: 0 },
   minimums: [
     { upToMiles: 5, minimum: 25 },
     { upToMiles: 10, minimum: 75 },
