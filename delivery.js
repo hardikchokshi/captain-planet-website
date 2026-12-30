@@ -7,7 +7,8 @@
 //   unpriced: true if the list has items without a price yet
 //   pickup:   true if the customer collects the order, so no distance or minimum applies
 //   quote:    true for a wholesale quote, which has no total yet
-// Returns { ok, payable, reason, miles, minimum, short } with minimum and short in cents.
+// Returns { ok, payable, reason, miles, minimum, short, fee } with minimum, short and fee in cents.
+//   fee:     delivery charge. 0 is free, null means no charge has been set for that area.
 //   ok:      the customer can send the order or request
 //   payable: the customer can pay now. A payment page must check this one, not ok.
 //   reason:  'ok', 'pickup'                (ok and payable)
@@ -40,9 +41,10 @@ function deliveryCheck(order, rules, zipPoints) {
 
   const total = (limit) => {
     const minimum = Math.round(limit.minimum * 100);
-    return { miles, minimum, short: Math.max(0, minimum - order.cents) };
+    return { miles, minimum, fee: limit.fee == null ? null : Math.round(limit.fee * 100), short: Math.max(0, minimum - order.cents) };
   };
-  const zone = rules.minimums.find(m => miles <= m.upToMiles);
+  const local = rules.local && rules.local.zips.includes(zip) && rules.local;
+  const zone = local || rules.minimums.find(m => miles <= m.upToMiles);
   if (!zone) {
     if (!rules.meet || miles > rules.meet.upToMiles) return { ok: false, payable: false, reason: 'too-far', miles };
     const meet = total(rules.meet), can = !meet.short || !!order.quote || !!order.unpriced;

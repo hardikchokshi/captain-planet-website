@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../worker.mjs';
+import catalog from '../products.js';
 
 const at = 'https://captainplanetllc.com';
 function shop(over = {}) {
@@ -12,7 +13,7 @@ function shop(over = {}) {
 }
 const good = { key: '0123456789abcdef', name: 'Dana', contact: '(734) 555-0100', pickup: true, list: { p9: 2 } };
 
-test('the total comes from the price list, not the browser', async () => { const s = shop(), r = await s.send('/api/order', { ...good, total: 1 }); assert.deepEqual(r, { status: 200, body: { number: 'CP-12345', payable: true, meet: false, pickup: true, total: 1376 } }); assert.equal(s.calls[0].lines[0].cents, 649); });
+test('the total comes from the price list, not the browser', async () => { const s = shop(), r = await s.send('/api/order', { ...good, total: 1 }); assert.deepEqual(r, { status: 200, body: { number: 'CP-12345', payable: true, meet: false, pickup: true, fee: 0, total: 1376 } }); assert.equal(s.calls[0].lines[0].cents, 649); });
 test('delivery rules are enforced here too', async () => {
   const s = shop(), go = (zip, packs) => s.send('/api/order', { ...good, pickup: false, zip, address: '1 Test St, Canton', list: { p9: packs } });
   assert.equal((await go('48188', 1)).body.error, 'delivery'); assert.equal((await go('10001', 100)).body.error, 'delivery'); assert.equal((await go('', 100)).body.error, 'delivery'); assert.equal(s.calls.length, 0);
@@ -27,3 +28,10 @@ test('bad orders are refused', async () => {
   assert.equal((await s.send('/api/order', 'null')).status, 400); assert.equal((await s.send('/api/order', '{')).status, 400); assert.equal((await s.send('/api/order', good, { Origin: 'https://evil.example' })).status, 403); assert.equal((await s.send('/api/order', 'x'.repeat(6000))).status, 413); assert.equal(s.calls.length, 0);
 });
 test('limits and outages are reported, so the page can fall back to a message', async () => { assert.equal((await shop({ ORDER_LIMIT: { limit: async () => ({ success: false }) } }).send('/api/order', good)).status, 429); assert.equal((await shop({ ORDERS: undefined }).send('/api/order', good)).status, 503); assert.equal((await shop({ ORDERS: { place: async () => { throw Error('x'); } } }).send('/api/order', good)).status, 503); });
+test('a delivery charge is added to the total and passed on, and pickup never has one', async t => {
+  const zone = catalog.DELIVERY.minimums.at(-1); was = zone.fee; zone.fee = 10; t.after(() => { zone.fee = was; });
+  const s = shop(), far = { ...good, pickup: false, zip: '48170', address: '1 Test St, Plymouth', list: { p9: 20 } };
+  const r = await s.send('/api/order', far); assert.equal(r.body.total, 12980 + 779 + 1000); assert.equal(s.calls[0].fee, 1000);
+  assert.equal((await s.send('/api/order', { ...far, pickup: true })).body.total, 12980 + 779);
+  assert.equal((await s.send('/api/order', { ...far, zip: '48188' })).body.fee, 0);
+});
