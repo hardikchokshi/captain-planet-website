@@ -1,7 +1,7 @@
 {
 const {email:EMAIL,phone:PHONE}=SITE,items=PRODUCTS.map(p=>({id:p.id,k:p.type,d:p.drawing,s:p.scale,mw:p.microwaveSafe,n:p.name,u:p.use,per:p.perPack,cents:Math.round(p.price*100),size:p.size,box:p.perCase}));
 const usd=c=>(c/100).toLocaleString('en-US',{style:'currency',currency:'USD'});
-const $=i=>document.getElementById(i),F=['name','contact','place','extra'];
+const $=i=>document.getElementById(i),F=['name','contact','zip','place','extra'];
 const cats=[['all','All products'],['plate','Plates'],['bowl','Bowls'],['cup','Cups'],['clam','Clamshells']];
 const cmp=[['Made from','Fiber left over from pressing sugarcane','Polystyrene, a plastic made from oil and gas','Wood fiber, often with a thin plastic lining'],
 ['Hot food','Commonly used for hot meals','Can soften with very hot or oily food','Depends on the lining'],
@@ -48,11 +48,41 @@ function list(){
  const on=items.filter(i=>st.list[i.id]);
  $('list').innerHTML=on.length?on.map(i=>`<div><span>${i.n}</span><input type="number" min="1" max="9999" id="q-${i.id}" data-id="${i.id}" value="${st.list[i.id]}" aria-label="Number of ${unit(2)}, ${i.n}">${unit(st.list[i.id])}${st.mode=='home'?`<b>${i.cents?usd(i.cents*st.list[i.id]):'Ask'}</b>`:''}<button type="button" data-x="${i.id}" aria-label="Remove ${i.n}">Remove</button></div>`).join('')+(st.mode=='home'?`<p id="sum"><span>Subtotal before tax${ask()?', without items to be priced':''}</span><b>${usd(sum())}</b></p>`:'<p>We’ll reply with a price for this quantity.</p>'):'<p>Nothing added yet. <a href="#range">Pick from the range</a>, or just write to us below.</p>'}
 const WA=SITE.whatsapp&&PHONE?PHONE.replace(/\D/g,''):'';
+const dollars=c=>c%100?usd(c):'$'+(c/100).toLocaleString('en-US');
+const zones=DELIVERY.minimums,far=zones.at(-1).upToMiles;
+const local=DELIVERY.local,meet=DELIVERY.meet;
+const cost=z=>`delivery is ${z.fee===0?'free':z.fee?dollars(z.fee*100):'available'} on orders of ${dollars(z.minimum*100)} or more.`;
+const rules=[local&&`In ${local.town} (${local.zips.join(', ')}), ${cost(local)}`,...zones.map(z=>`Up to ${z.upToMiles} miles from Canton, ${cost(z)}`),
+'We’ll confirm the delivery day with you.',
+meet&&`Farther away, up to ${meet.upToMiles} miles, orders of ${dollars(meet.minimum*100)} or more can ask to meet us at a pickup point closer to you. We agree the place before you pay.`,
+DELIVERY.pickup&&`Pick up in ${DELIVERY.pickup} with no minimum.`,'We don’t ship.'].filter(Boolean).join(' ');
+document.querySelectorAll('[data-rules]').forEach(p=>p.textContent=rules);
+// Questions with nothing on the list can always be sent.
+const delivery=()=>Object.keys(st.list).length?deliveryCheck({zip:$('zip').value,cents:sum(),unpriced:ask(),quote:st.mode=='trade',pickup:st.pickup},DELIVERY,ZIP_POINTS):null;
+const about=d=>`about ${Math.max(1,Math.round(d.miles))} ${Math.round(d.miles)>1?'miles':'mile'}`;
+const told=d=>({
+'no-zip':()=>'Enter your 5-digit delivery ZIP code to see if we deliver to you.',
+'unknown-zip':()=>'We couldn’t find that ZIP code. Please check it, and use a street address ZIP, not a PO box. If it’s right, call or email us.',
+'too-far':()=>`Sorry, that ZIP code is too far for us. We deliver up to ${far} miles from Canton and don’t ship.`,
+'under-meet':()=>`We deliver up to ${far} miles from Canton, and your ZIP code is ${about(d)} away. Add ${usd(d.short)} more to ask us to meet you at a pickup point closer to you.`,
+meet:()=>`We don’t deliver to your ZIP code, but we may be able to meet you at a pickup point closer to you. Send this as a request, and please don’t pay until we’ve agreed the place.`,
+'under-minimum':()=>d.fee===0?`Delivery to you is free on orders of ${dollars(d.minimum)} or more. Add ${usd(d.short)} more to send this order.`:`The minimum order for your ZIP code is ${dollars(d.minimum)}. Add ${usd(d.short)} more to send this order.`,
+unpriced:()=>d.short?`We deliver to you. The minimum order for your ZIP code is ${dollars(d.minimum)}, and we’ll check it once we’ve priced every item.`:'We deliver to you. We’ll reply with the price of every item.',
+pickup:()=>`Pick up in ${DELIVERY.pickup}, with no minimum order. We’ll send you the address and a time when we confirm.`,
+quote:()=>'We deliver to your ZIP code. We’ll reply with a price and confirm delivery.',
+ok:()=>d.fee===0?`Delivery to you is free, and your order meets the ${dollars(d.minimum)} minimum. We’ll confirm the delivery day with you.`:`We deliver to you, and your order meets the ${dollars(d.minimum)} minimum. We’ll confirm the delivery day with you.`}[d.reason]());
 function msg(){
+ const d=delivery(),stop=!!d&&!d.ok,said=d?told(d):'';
+ if($('check').textContent!=said)$('check').textContent=said;
+ for(const b of $('how').children)b.setAttribute('aria-pressed',!!b.dataset.v==!!st.pickup);
+ $('where').hidden=!!st.pickup;$('instead').hidden=!DELIVERY.pickup||!['under-minimum','under-meet','meet','too-far','unknown-zip'].includes(d?.reason);
+ $('check').className=stop?'stop':'';$('copy').disabled=stop;
  const c=Object.keys(st.list).length;$('count').textContent=c?`Order (${c})`:'Order';
  const on=items.filter(i=>st.list[i.id]),v=i=>$(i).value.trim();
- $('msg').value=['Hello Captain Planet LLC,','',on.length?st.mode=='home'?'I’d like to order:':'I’d like a wholesale quote for:':'I have a question about your products.',...on.map(i=>`- ${i.n}: ${st.list[i.id]} ${unit(st.list[i.id])}${i.per?` (${(st.list[i.id]*i.per).toLocaleString('en-US')} pieces)`:''}${st.mode=='home'?', '+(i.cents?usd(i.cents*st.list[i.id]):'please send price'):''}`),on.length&&st.mode=='home'&&`Subtotal before tax: ${usd(sum())}${ask()?' (without items to be priced)':''}`,'',v('place')&&'Deliver to: '+v('place'),v('extra'),v('name')&&'Name: '+v('name'),v('contact')&&'Contact: '+v('contact')].filter((x,n,a)=>x||n==1||(n>2&&x===''&&/^(- |Subtotal)/.test(a[n-1]||''))).join('\n');
+ $('msg').value=['Hello Captain Planet LLC,','',on.length?st.mode=='home'?'I’d like to order:':'I’d like a wholesale quote for:':'I have a question about your products.',...on.map(i=>`- ${i.n}: ${st.list[i.id]} ${unit(st.list[i.id])}${i.per?` (${(st.list[i.id]*i.per).toLocaleString('en-US')} pieces)`:''}${st.mode=='home'?', '+(i.cents?usd(i.cents*st.list[i.id]):'please send price'):''}`),on.length&&st.mode=='home'&&`Subtotal before tax: ${usd(sum())}${ask()?' (without items to be priced)':''}`,'',st.pickup?`Pickup in ${DELIVERY.pickup}`:(v('place')||v('zip'))&&(d?.reason=='meet'?'My area: ':'Deliver to: ')+[v('place'),v('zip')].filter(Boolean).join(' ')+(d?.ok?` (${about(d)} away)`:''),d?.fee===0&&d.ok&&'Delivery: free',d?.reason=='meet'&&'Request: can we meet at a pickup point closer to me? I’ll wait to pay until we agree the place.',d?.reason=='unpriced'&&d.short&&`Delivery minimum: ${dollars(d.minimum)}, to check once everything is priced`,v('extra'),v('name')&&'Name: '+v('name'),v('contact')&&'Contact: '+v('contact')].filter((x,n,a)=>x||n==1||(n>2&&x===''&&/^(- |Subtotal)/.test(a[n-1]||''))).join('\n');
  $('say').textContent='';save();
+ for(const b of[$('wa'),$('mail')]){if(stop){b.setAttribute('aria-disabled','true');b.removeAttribute('href')}else b.removeAttribute('aria-disabled')}
+ if(stop)return;
  if(WA)$('wa').href=`https://wa.me/${WA}?text=${encodeURIComponent($('msg').value)}`;
  if(EMAIL)$('mail').href=`mailto:${EMAIL}?subject=${encodeURIComponent('Order inquiry')}&body=${encodeURIComponent($('msg').value)}`}
 const all=()=>{grid();list();msg()};
@@ -66,6 +96,9 @@ $('list').addEventListener('change',list);
 $('list').onclick=e=>{const x=e.target.dataset.x;if(x){delete st.list[x];all()}};
 $('form').onsubmit=e=>e.preventDefault();
 F.forEach(f=>$(f).addEventListener('input',msg));
+$('how').hidden=!DELIVERY.pickup;$('pick').textContent=`Pick up in ${DELIVERY.pickup}`;$('instead').textContent=`Pick up in ${DELIVERY.pickup} instead`;
+$('how').onclick=e=>{const b=e.target.closest('button');if(b){st.pickup=!!b.dataset.v;msg()}};
+$('instead').onclick=()=>{st.pickup=true;msg();$('pick').focus()};
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{st.mode=b.dataset.go;all();$('range').scrollIntoView()});
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('msg').value);$('say').textContent='Copied. Paste it into an email or text to us.'}catch{$('msg').select();$('say').textContent='Message selected. Press Ctrl+C or Cmd+C to copy it.'}};
 $('mail').hidden=!EMAIL;$('wa').hidden=!WA;

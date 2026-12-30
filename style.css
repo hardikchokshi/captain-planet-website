@@ -119,3 +119,8 @@ nav{flex:none}.logo svg{flex:none}#menu,button,a{-webkit-tap-highlight-color:tra
 @media(max-width:600px){#grid .size{font-size:14px}}
 .buy b .ask{font-size:19px}
 #grid section+section{margin-top:44px}#grid section>h3{font-size:clamp(24px,2.4vw,32px);font-weight:700;letter-spacing:-.02em;margin-bottom:16px}
+
+/* Delivery check */
+#check{font-weight:600}#check:empty{display:none}#check.stop{background:var(--juice);color:#10281a;border-radius:14px;padding:12px 16px}
+.btn[aria-disabled],.btn:disabled{opacity:.5;cursor:not-allowed}
+#how{justify-self:start;color:var(--ink)}#instead{justify-self:start}#order .seg button[aria-pressed=true]{background:#08301d}
