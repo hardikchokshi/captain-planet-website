@@ -21,7 +21,7 @@ test('delivery rules are enforced here too', async () => {
   assert.equal((await s.send('/api/order', { ...good, pickup: false, zip: '48188', list: { p9: 5 } })).status, 400);
 });
 test('a far order is a request that is not payable', async () => { const s = shop(), r = await s.send('/api/order', { ...good, pickup: false, zip: '48430', list: { p9: 40 } }); assert.equal(r.body.payable, false); assert.equal(r.body.meet, true); assert.equal(s.calls[0].meet, true); });
-test('an order with unchecked stock is not payable', async () => { const s = shop({ ORDERS: { place: async () => ({ ok: true, number: 'CP-1', review: 'stock' }) } }); assert.equal((await s.send('/api/order', good)).body.payable, false); });
+test('an order with unchecked stock is not payable', async () => { const s = shop({ ORDERS: { place: async () => ({ ok: true, number: 'CP-1', review: 'stock', zelle: { qr: 'x' } }) } }), r = await s.send('/api/order', good); assert.equal(r.body.payable, false); assert.equal(r.body.zelle, undefined); });
 test('bad orders are refused', async () => {
   const s = shop();
   for (const bad of [{ list: {} }, { list: { nope: 1 } }, { list: { p9: 1.5 } }, { list: { p9: -1 } }, { list: { p9: '2' } }, { list: { b4: 1 } }, { list: null }, { name: ' ' }, { contact: '123' }, { key: 'x' }]) assert.equal((await s.send('/api/order', { ...good, ...bad })).status, 400, JSON.stringify(bad));

@@ -27,11 +27,6 @@ const DELIVERY = {
 // Michigan sales tax added to each order, in percent.
 const TAX_PERCENT = 6;
 
-// How customers pay. Shown only after an order is accepted for payment.
-// qr:      picture file of your Zelle QR code, such as 'zelle.png'. Leave '' to say that you will send it.
-// contact: email or phone number your Zelle uses, for customers who cannot scan their own screen. Leave '' to hide it.
-const ZELLE = { qr: '', contact: '', name: 'Captain Planet LLC' };
-
 // type:          plate, bowl, cup or clam
 // size:          outside size, shown under the description. Leave '' to hide it.
 // perCase:       pieces in a full case, shown to business buyers. Use 0 to hide it.

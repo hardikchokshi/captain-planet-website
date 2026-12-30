@@ -29,7 +29,7 @@ Open `index.html` in a browser to preview it.
 
 **Place order** saves the order in the inventory app, Captain Planet Operations, over a private link between the two Workers. The customer gets an order number and pays by Zelle. Someone then confirms the payment in the app, which takes the items out of stock. Orders beyond the delivery area, and orders with an item whose stock is unknown, are saved as requests and show no payment details.
 
-- The Zelle code is set in `ZELLE` in `products.js`.
+- The Zelle code is in the inventory app's private repository, in `worker/zelle.ts`. The shop receives it only with an order that is ready for payment.
 - A new product also needs a line in the inventory app's `app/shop-products.mjs`.
 - If saving fails, the page offers the WhatsApp and email message instead. Pull request previews always do this, because they are not linked to the real inventory.
 - Publish the inventory app first. Publishing the shop fails if the app has no `ShopOrders`.

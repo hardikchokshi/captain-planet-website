@@ -47,7 +47,8 @@ async function order(body, env, visitor) {
   const placed = await env.ORDERS.place({ key, name, contact, pickup, zip, city: address, note: text(body.note, 500), lines, visitor, meet: delivery.reason === 'meet', fee, miles: delivery.miles === undefined ? null : Math.max(1, Math.round(delivery.miles)) });
   if (!placed.ok) return placed.reason === 'stock' ? reply({ error: 'stock', stock: placed.stock }, 409) : reply({ error: 'unavailable' }, 503);
   const tax = Math.round(subtotal * TAX_PERCENT / 100);
-  return reply({ number: placed.number, payable: delivery.payable && !placed.review, meet: delivery.reason === 'meet', pickup, fee, total: subtotal + tax + fee });
+  const payable = delivery.payable && !placed.review;
+  return reply({ number: placed.number, payable, ...(payable && placed.zelle && { zelle: placed.zelle }), meet: delivery.reason === 'meet', pickup, fee, total: subtotal + tax + fee });
 }
 
 export default {
