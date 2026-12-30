@@ -17,7 +17,7 @@ Open `index.html` in a browser to preview it.
 
 - [x] Add the real products and retail prices
 - [x] Plates, trays and bowls are microwave safe, per the manufacturer's website. Clamshells are not confirmed, so they carry no label.
-- [ ] Set the price and pack size for the 4 oz and 6 oz bowls (they show "Ask for price" until then)
+- [ ] Set the price and pack size for the 4 oz and 6 oz bowls (they show "Not available right now" while they are not stocked; remove `available: false` in `products.js` to sell them)
 - [ ] Get PFAS and compostability certificates for the items sold
 - [ ] Confirm the thali plate width; the manufacturer's sources disagree, so it is hidden
 - [ ] Measure the clamshells, which come from a different maker than the plates and bowls, and confirm they are microwave safe and PFAS-free

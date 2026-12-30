@@ -1,5 +1,5 @@
 {
-const {email:EMAIL,phone:PHONE}=SITE,items=PRODUCTS.map(p=>({id:p.id,k:p.type,d:p.drawing,s:p.scale,mw:p.microwaveSafe,n:p.name,u:p.use,per:p.perPack,cents:Math.round(p.price*100),size:p.size,box:p.perCase}));
+const {email:EMAIL,phone:PHONE}=SITE,items=PRODUCTS.map(p=>({id:p.id,k:p.type,d:p.drawing,s:p.scale,mw:p.microwaveSafe,n:p.name,u:p.use,per:p.perPack,cents:Math.round(p.price*100),size:p.size,box:p.perCase,no:p.available===false}));
 const usd=c=>(c/100).toLocaleString('en-US',{style:'currency',currency:'USD'});
 const $=i=>document.getElementById(i),F=['name','contact','zip','place','extra'];
 const cats=[['all','All products'],['plate','Plates'],['bowl','Bowls'],['cup','Cups'],['clam','Clamshells']];
@@ -35,18 +35,21 @@ for(const e of['pointerover','focusin'])$('kind').addEventListener(e,x=>{const b
 $('kind').addEventListener('pointerleave',()=>peek(st.kind));
 $('cmp').tBodies[0].innerHTML=cmp.map(([h,a,b,c])=>`<tr><th scope="row">${h}</th><td class="us" data-l="Bagasse">${a}</td><td data-l="Foam">${b}</td><td data-l="Lined paper plates">${c}</td></tr>`).join('');
 $('who').innerHTML=who.map(([h,t,d],n)=>`<article>${pic({d,s:.85})}<div><h3>${h}</h3><p>${t}</p><button data-w="${n}" aria-label="Start a list for ${h}">Start this list</button></div></article>`).join('');
-$('who').onclick=e=>{const w=who[e.target.dataset.w];if(!w)return;st.mode=w[4];w[3].filter(i=>items.some(p=>p.id==i)).forEach(i=>st.list[i]??=1);all();$('order').scrollIntoView()};
+$('who').onclick=e=>{const w=who[e.target.dataset.w];if(!w)return;st.mode=w[4];w[3].filter(i=>items.some(p=>p.id==i&&!off(p))).forEach(i=>st.list[i]??=1);all();$('order').scrollIntoView()};
 function grid(){
  if(!cats.some(c=>c[0]==st.kind))st.kind='all';
  for(const g of['mode','kind'])for(const b of $(g).children)b.setAttribute('aria-pressed',b.dataset.v==st[g]);
  peek(st.kind);const all=st.kind=='all',sets=cats.slice(1).filter(c=>all||c[0]==st.kind).map(([k,n])=>[n,items.filter(i=>i.k==k)]).filter(s=>s[1].length);
  $('grid').innerHTML=sets.map(([n,sel])=>`<section>${all?`<h3>${n}</h3>`:''}<div class="few n${sel.length}" style="--n:${Math.min(sel.length,4)}">${sel.map(card).join('')}</div></section>`).join('')}
-const card=i=>{const q=st.list[i.id];return`<article><h4>${i.n}</h4><p>${i.u}</p>${i.size?`<p class="size">${i.size}</p>`:''}${i.mw?'<p class="mw"><svg width="24" height="18" viewBox="0 0 24 18" aria-hidden="true"><rect x="1" y="1" width="22" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 7q2-2.500 4 0t4 0M5 12q2-2.500 4 0t4 0M18 5v8" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>Microwave safe</p>':''}${pic(i)}<div class="buy"><b>${st.mode=='home'?`<strong${i.cents?'':' class="ask"'}>${i.cents?usd(i.cents):'Ask for price'}</strong>`:''}${i.per?i.per+' per pack':st.mode=='trade'?'Ask for pack size':''}${st.mode=='trade'&&i.box?`<br>${i.box.toLocaleString('en-US')} per case`:''}</b>${q?`<div class="step"><button id="less-${i.id}" data-id="${i.id}" data-n="-1" aria-label="One ${unit(1)} fewer, ${i.n}">−</button><span>${q}</span><button id="add-${i.id}" data-id="${i.id}" data-n="1" aria-label="One ${unit(1)} more, ${i.n}">+</button></div>`:`<button class="btn" id="add-${i.id}" data-id="${i.id}" data-n="1" aria-label="Add ${i.n}">Add</button>`}</div></article>`};
-const sum=()=>items.reduce((t,i)=>t+i.cents*(st.list[i.id]||0),0);
-const ask=()=>items.some(i=>st.list[i.id]&&!i.cents);
+// Items we don't stock right now stay on the page, but never count as part of an order.
+const off=i=>i.no,listed=i=>st.list[i.id]&&!off(i);
+const card=i=>{const q=st.list[i.id];return`<article><h4>${i.n}</h4><p>${i.u}</p>${i.size?`<p class="size">${i.size}</p>`:''}${i.mw?'<p class="mw"><svg width="24" height="18" viewBox="0 0 24 18" aria-hidden="true"><rect x="1" y="1" width="22" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 7q2-2.500 4 0t4 0M5 12q2-2.500 4 0t4 0M18 5v8" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>Microwave safe</p>':''}${pic(i)}<div class="buy">${off(i)?'<b class="off">Not available right now</b>':`<b>${st.mode=='home'?`<strong${i.cents?'':' class="ask"'}>${i.cents?usd(i.cents):'Ask for price'}</strong>`:''}${i.per?i.per+' per pack':st.mode=='trade'?'Ask for pack size':''}${st.mode=='trade'&&i.box?`<br>${i.box.toLocaleString('en-US')} per case`:''}</b>${q?`<div class="step"><button id="less-${i.id}" data-id="${i.id}" data-n="-1" aria-label="One ${unit(1)} fewer, ${i.n}">−</button><span>${q}</span><button id="add-${i.id}" data-id="${i.id}" data-n="1" aria-label="One ${unit(1)} more, ${i.n}">+</button></div>`:`<button class="btn" id="add-${i.id}" data-id="${i.id}" data-n="1" aria-label="Add ${i.n}">Add</button>`}`}</div></article>`};
+const sum=()=>items.reduce((t,i)=>t+i.cents*(listed(i)?st.list[i.id]:0),0);
+const ask=()=>items.some(i=>listed(i)&&!i.cents);
 function list(){
- const on=items.filter(i=>st.list[i.id]);
- $('list').innerHTML=on.length?on.map(i=>`<div><span>${i.n}</span><input type="number" min="1" max="9999" id="q-${i.id}" data-id="${i.id}" value="${st.list[i.id]}" aria-label="Number of ${unit(2)}, ${i.n}">${unit(st.list[i.id])}${st.mode=='home'?`<b>${i.cents?usd(i.cents*st.list[i.id]):'Ask'}</b>`:''}<button type="button" data-x="${i.id}" aria-label="Remove ${i.n}">Remove</button></div>`).join('')+(st.mode=='home'?`<p id="sum"><span>Subtotal before tax${ask()?', without items to be priced':''}</span><b>${usd(sum())}</b></p>`:'<p>We’ll reply with a price for this quantity.</p>'):'<p>Nothing added yet. <a href="#range">Pick from the range</a>, or just write to us below.</p>'}
+ const on=items.filter(listed);
+ const out=items.filter(i=>st.list[i.id]&&off(i)).map(i=>`<div class="off"><span>${i.n} is not available right now, so it’s not included.</span><button type="button" data-x="${i.id}" aria-label="Remove ${i.n}">Remove</button></div>`).join('');
+ $('list').innerHTML=out+(on.length?on.map(i=>`<div><span>${i.n}</span><input type="number" min="1" max="9999" id="q-${i.id}" data-id="${i.id}" value="${st.list[i.id]}" aria-label="Number of ${unit(2)}, ${i.n}">${unit(st.list[i.id])}${st.mode=='home'?`<b>${i.cents?usd(i.cents*st.list[i.id]):'Ask'}</b>`:''}<button type="button" data-x="${i.id}" aria-label="Remove ${i.n}">Remove</button></div>`).join('')+(st.mode=='home'?`<p id="sum"><span>Subtotal before tax${ask()?', without items to be priced':''}</span><b>${usd(sum())}</b></p>`:'<p>We’ll reply with a price for this quantity.</p>'):'<p>Nothing added yet. <a href="#range">Pick from the range</a>, or just write to us below.</p>')}
 const WA=SITE.whatsapp&&PHONE?PHONE.replace(/\D/g,''):'';
 const dollars=c=>c%100?usd(c):'$'+(c/100).toLocaleString('en-US');
 const zones=DELIVERY.minimums,far=zones.at(-1).upToMiles;
@@ -58,7 +61,7 @@ meet&&`Farther away, up to ${meet.upToMiles} miles, orders of ${dollars(meet.min
 DELIVERY.pickup&&`Pick up in ${DELIVERY.pickup} with no minimum.`,'We don’t ship.'].filter(Boolean).join(' ');
 document.querySelectorAll('[data-rules]').forEach(p=>p.textContent=rules);
 // Questions with nothing on the list can always be sent.
-const delivery=()=>Object.keys(st.list).length?deliveryCheck({zip:$('zip').value,cents:sum(),unpriced:ask(),quote:st.mode=='trade',pickup:st.pickup},DELIVERY,ZIP_POINTS):null;
+const delivery=()=>items.some(listed)?deliveryCheck({zip:$('zip').value,cents:sum(),unpriced:ask(),quote:st.mode=='trade',pickup:st.pickup},DELIVERY,ZIP_POINTS):null;
 const about=d=>`about ${Math.max(1,Math.round(d.miles))} ${Math.round(d.miles)>1?'miles':'mile'}`;
 const told=d=>({
 'no-zip':()=>'Enter your 5-digit delivery ZIP code to see if we deliver to you.',
@@ -77,8 +80,8 @@ function msg(){
  for(const b of $('how').children)b.setAttribute('aria-pressed',!!b.dataset.v==!!st.pickup);
  $('where').hidden=!!st.pickup;$('instead').hidden=!DELIVERY.pickup||!['under-minimum','under-meet','meet','too-far','unknown-zip'].includes(d?.reason);
  $('check').className=stop?'stop':'';$('copy').disabled=stop;
- const c=Object.keys(st.list).length;$('count').textContent=c?`Order (${c})`:'Order';
- const on=items.filter(i=>st.list[i.id]),v=i=>$(i).value.trim();
+ const c=items.filter(listed).length;$('count').textContent=c?`Order (${c})`:'Order';
+ const on=items.filter(listed),v=i=>$(i).value.trim();
  $('msg').value=['Hello Captain Planet LLC,','',on.length?st.mode=='home'?'I’d like to order:':'I’d like a wholesale quote for:':'I have a question about your products.',...on.map(i=>`- ${i.n}: ${st.list[i.id]} ${unit(st.list[i.id])}${i.per?` (${(st.list[i.id]*i.per).toLocaleString('en-US')} pieces)`:''}${st.mode=='home'?', '+(i.cents?usd(i.cents*st.list[i.id]):'please send price'):''}`),on.length&&st.mode=='home'&&`Subtotal before tax: ${usd(sum())}${ask()?' (without items to be priced)':''}`,'',st.pickup?`Pickup in ${DELIVERY.pickup}`:(v('place')||v('zip'))&&(d?.reason=='meet'?'My area: ':'Deliver to: ')+[v('place'),v('zip')].filter(Boolean).join(' ')+(d?.ok?` (${about(d)} away)`:''),d?.fee===0&&d.ok&&d.reason!='quote'&&'Delivery: free',d?.reason=='meet'&&'Request: can we meet at a pickup point closer to me? I’ll wait to pay until we agree the place.',v('extra'),v('name')&&'Name: '+v('name'),v('contact')&&'Contact: '+v('contact')].filter((x,n,a)=>x||n==1||(n>2&&x===''&&/^(- |Subtotal)/.test(a[n-1]||''))).join('\n');
  $('say').textContent='';save();
  for(const b of[$('wa'),$('mail')]){if(stop){b.setAttribute('aria-disabled','true');b.removeAttribute('href')}else b.removeAttribute('aria-disabled')}
