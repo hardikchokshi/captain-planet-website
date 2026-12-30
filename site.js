@@ -69,7 +69,7 @@ const told=d=>({
 'under-meet':()=>`We deliver up to ${far} miles from Canton, and your ZIP code is ${about(d)} away. Add ${usd(d.short)} more to ask us to meet you at a pickup point closer to you.`,
 meet:()=>`We don’t deliver to your ZIP code, but we may be able to meet you at a pickup point closer to you. Send this as a request, and we’ll agree the place before you pay.`,
 'under-minimum':()=>d.fee===0?`Delivery to you is free on orders of ${dollars(d.minimum)} or more. Add ${usd(d.short)} more to send this order.`:`The minimum order for your ZIP code is ${dollars(d.minimum)}. Add ${usd(d.short)} more to send this order.`,
-unpriced:()=>d.short?`We deliver to you. The minimum order for your ZIP code is ${dollars(d.minimum)}, and we’ll check it once we’ve priced every item.`:'We deliver to you. We’ll reply with the price of every item.',
+unpriced:()=>`We deliver to you, and your order meets the ${dollars(d.minimum)} minimum. We’ll reply with the missing prices and confirm the delivery day.`,
 pickup:()=>`Pick up in ${DELIVERY.pickup}, with no minimum order. We’ll send you the address and a time when we confirm.`,
 quote:()=>'We deliver to your ZIP code. We’ll reply with a price and confirm delivery.',
 ok:()=>d.fee===0?`Delivery to you is free, and your order meets the ${dollars(d.minimum)} minimum. We’ll confirm the delivery day with you.`:`We deliver to you, and your order meets the ${dollars(d.minimum)} minimum. We’ll confirm the delivery day with you.`}[d.reason]());
@@ -80,7 +80,7 @@ function msg(){
  for(const b of $('how').children)b.setAttribute('aria-pressed',!!b.dataset.v==!!st.pickup);
  $('where').hidden=!!st.pickup;$('instead').hidden=!DELIVERY.pickup||!['under-minimum','under-meet','meet','too-far','unknown-zip'].includes(d?.reason);
  $('check').className=stop?'stop':'';$('copy').disabled=stop;
- const c=Object.keys(st.list).length;$('count').textContent=c?`Order (${c})`:'Order';
+ const c=on.length;$('count').textContent=c?`Order (${c})`:'Order';
  const tax=Math.round(sum()*TAX_PERCENT/100),fee=d?.ok?d.fee:null; // null: no charge set, so nothing is shown
  $('total').hidden=!home;$('total').innerHTML=home?[['Subtotal',sum()],[`Sales tax (${TAX_PERCENT}%)`,tax],...(fee==null?[]:[['Delivery',fee]]),['Total',sum()+tax+(fee||0)]].map(([t,n])=>`<div><dt>${t}</dt><dd>${t=='Delivery'&&!n?'Free':usd(n)}</dd></div>`).join(''):'';
  $('buy').hidden=!home||down;$('talk').hidden=home&&!down;$('oops').hidden=!(home&&down);
@@ -88,7 +88,7 @@ function msg(){
  $('then').textContent=d?.ok&&(!d.payable||wait)?'You don’t pay now. We’ll contact you first.':'You’ll get an order number and pay by Zelle.';
  $('reachme').textContent=st.mode=='home'?'Phone number':'Phone or email';
  const v=i=>$(i).value.trim();
- $('msg').value=['Hello Captain Planet LLC,','',on.length?st.mode=='home'?'I’d like to order:':'I’d like a wholesale quote for:':'I have a question about your products.',...on.map(i=>`- ${i.n}: ${st.list[i.id]} ${unit(st.list[i.id])}${i.per?` (${(st.list[i.id]*i.per).toLocaleString('en-US')} pieces)`:''}${st.mode=='home'?', '+(i.cents?usd(i.cents*st.list[i.id]):'please send price'):''}`),on.length&&st.mode=='home'&&`Subtotal before tax: ${usd(sum())}${ask()?' (without items to be priced)':''}`,'',st.pickup?`Pickup in ${DELIVERY.pickup}`:(v('place')||v('zip'))&&(d?.reason=='meet'?'My area: ':'Deliver to: ')+[v('place'),v('zip')].filter(Boolean).join(' ')+(d?.ok?` (${about(d)} away)`:''),d?.ok&&d.fee!=null&&`Delivery: ${d.fee?usd(d.fee):'free'}`,d?.reason=='meet'&&'Request: can we meet at a pickup point closer to me? I’ll wait to pay until we agree the place.',d?.reason=='unpriced'&&d.short&&`Delivery minimum: ${dollars(d.minimum)}, to check once everything is priced`,v('extra'),v('name')&&'Name: '+v('name'),v('contact')&&'Contact: '+v('contact')].filter((x,n,a)=>x||n==1||(n>2&&x===''&&/^(- |Subtotal)/.test(a[n-1]||''))).join('\n');
+ $('msg').value=['Hello Captain Planet LLC,','',on.length?st.mode=='home'?'I’d like to order:':'I’d like a wholesale quote for:':'I have a question about your products.',...on.map(i=>`- ${i.n}: ${st.list[i.id]} ${unit(st.list[i.id])}${i.per?` (${(st.list[i.id]*i.per).toLocaleString('en-US')} pieces)`:''}${st.mode=='home'?', '+(i.cents?usd(i.cents*st.list[i.id]):'please send price'):''}`),on.length&&st.mode=='home'&&`Subtotal before tax: ${usd(sum())}${ask()?' (without items to be priced)':''}`,'',st.pickup?`Pickup in ${DELIVERY.pickup}`:(v('place')||v('zip'))&&(d?.reason=='meet'?'My area: ':'Deliver to: ')+[v('place'),v('zip')].filter(Boolean).join(' ')+(d?.ok?` (${about(d)} away)`:''),d?.ok&&d.fee!=null&&d.reason!='quote'&&`Delivery: ${d.fee?usd(d.fee):'free'}`,d?.reason=='meet'&&'Request: can we meet at a pickup point closer to me? I’ll wait to pay until we agree the place.',v('extra'),v('name')&&'Name: '+v('name'),v('contact')&&'Contact: '+v('contact')].filter((x,n,a)=>x||n==1||(n>2&&x===''&&/^(- |Subtotal)/.test(a[n-1]||''))).join('\n');
  $('say').textContent='';save();
  for(const b of[$('wa'),$('mail')]){if(stop){b.setAttribute('aria-disabled','true');b.removeAttribute('href')}else b.removeAttribute('aria-disabled')}
  if(stop)return;
