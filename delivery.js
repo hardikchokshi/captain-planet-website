@@ -2,13 +2,15 @@
 // Nothing here touches the page, so online payment can use the same check later.
 // A payment server must work out the order total itself, never take it from the browser.
 //
-// order: { zip, cents, unpriced, quote }
+// order: { zip, cents, unpriced, quote, pickup }
 //   cents:    order total before tax, in cents
 //   unpriced: true if the list has items without a price yet
+//   pickup:   true if the customer collects the order, so no distance or minimum applies
 //   quote:    true for a wholesale quote, which has no total yet
 // Returns { ok, reason, miles, minimum, short } with minimum and short in cents.
-//   reason: 'ok', 'quote', 'unpriced', 'no-zip', 'unknown-zip', 'too-far' or 'under-minimum'
+//   reason: 'ok', 'pickup', 'quote', 'unpriced', 'no-zip', 'unknown-zip', 'too-far' or 'under-minimum'
 function deliveryCheck(order, rules, zipPoints) {
+  if (order.pickup && rules.pickup) return { ok: true, reason: 'pickup' };
   const zip = (/^\s*(\d{5})(?:-?\d{4})?\s*$/.exec(order.zip) || [])[1];
   if (!zip) return { ok: false, reason: 'no-zip' };
 

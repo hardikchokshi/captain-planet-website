@@ -13,8 +13,9 @@ const SITE = {
 // The last line is also the farthest you deliver. Keep the lines in order of distance.
 const DELIVERY = {
   fromZip: '48188',
+  pickup: 'Canton', // town shown for pickup, any order size. Use '' to stop offering pickup.
   minimums: [
-    { upToMiles: 5, minimum: 50 },
+    { upToMiles: 5, minimum: 25 },
     { upToMiles: 10, minimum: 75 },
     { upToMiles: 20, minimum: 100 },
     { upToMiles: 50, minimum: 150 },
