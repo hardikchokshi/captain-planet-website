@@ -7,6 +7,8 @@ Static website for Captain Planet LLC: bagasse plates, bowls and clamshells, plu
 - `worker.mjs`: saves orders. Checks stock, delivery rules and the total again on the server. Test with `node --test`.
 - `zips.js`: location of each ZIP code near Canton
 - `index.html`: page text and sections
+- `thali-plates.html`: the thali plate's own page, for search. It repeats the price, pack size and delivery rules from `products.js`; the tests check that they match.
+- `page.js`: menu and live stock on single-product pages
 - `catalogue.html`: sends old catalogue links to the products on the home page
 - `site.js`: product tiles, order list, comparison table and the "Who we supply" lists
 - `style.css`: design
