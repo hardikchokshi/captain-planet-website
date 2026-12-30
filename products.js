@@ -19,9 +19,7 @@ const DELIVERY = {
   pickup: 'Canton', // town shown for pickup, any order size. Use '' to stop offering pickup.
   local: { town: 'Canton', zips: ['48187', '48188'], minimum: 25, fee: 0 },
   minimums: [
-    { upToMiles: 5, minimum: 25 },
-    { upToMiles: 10, minimum: 75 },
-    { upToMiles: 25, minimum: 100 },
+    { upToMiles: 15, minimum: 75, fee: 0 },
   ],
   meet: { upToMiles: 50, minimum: 150 },
 };
