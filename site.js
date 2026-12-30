@@ -1,5 +1,5 @@
 {
-const {email:EMAIL,phone:PHONE}=SITE,items=PRODUCTS.map(p=>({id:p.id,k:p.type,d:p.drawing,s:p.scale,mw:p.microwaveSafe,n:p.name,u:p.use,per:p.perPack,cents:Math.round(p.price*100),size:p.size,box:p.perCase}));
+const {email:EMAIL,phone:PHONE}=SITE,items=PRODUCTS.map(p=>({id:p.id,k:p.type,d:p.drawing,s:p.scale,mw:p.microwaveSafe,n:p.name,u:p.use,per:p.perPack,cents:Math.round(p.price*100),size:p.size,box:p.perCase,no:p.available===false}));
 const usd=c=>(c/100).toLocaleString('en-US',{style:'currency',currency:'USD'});
 const $=i=>document.getElementById(i),F=['name','contact','zip','place','extra'];
 const cats=[['all','All products'],['plate','Plates'],['bowl','Bowls'],['cup','Cups'],['clam','Clamshells']];
@@ -35,20 +35,24 @@ for(const e of['pointerover','focusin'])$('kind').addEventListener(e,x=>{const b
 $('kind').addEventListener('pointerleave',()=>peek(st.kind));
 $('cmp').tBodies[0].innerHTML=cmp.map(([h,a,b,c])=>`<tr><th scope="row">${h}</th><td class="us" data-l="Bagasse">${a}</td><td data-l="Foam">${b}</td><td data-l="Lined paper plates">${c}</td></tr>`).join('');
 $('who').innerHTML=who.map(([h,t,d],n)=>`<article>${pic({d,s:.85})}<div><h3>${h}</h3><p>${t}</p><button data-w="${n}" aria-label="Start a list for ${h}">Start this list</button></div></article>`).join('');
-$('who').onclick=e=>{const w=who[e.target.dataset.w];if(!w)return;st.mode=w[4];w[3].filter(i=>items.some(p=>p.id==i)).forEach(i=>st.list[i]??=1);all();$('order').scrollIntoView()};
+$('who').onclick=e=>{const w=who[e.target.dataset.w];if(!w)return;st.mode=w[4];w[3].filter(i=>items.some(p=>p.id==i&&!off(p))).forEach(i=>st.list[i]??=1);all();$('order').scrollIntoView()};
 function grid(){
  if(!cats.some(c=>c[0]==st.kind))st.kind='all';
  for(const g of['mode','kind'])for(const b of $(g).children)b.setAttribute('aria-pressed',b.dataset.v==st[g]);
  peek(st.kind);const all=st.kind=='all',sets=cats.slice(1).filter(c=>all||c[0]==st.kind).map(([k,n])=>[n,items.filter(i=>i.k==k)]).filter(s=>s[1].length);
  $('grid').innerHTML=sets.map(([n,sel])=>`<section>${all?`<h3>${n}</h3>`:''}<div class="few n${sel.length}" style="--n:${Math.min(sel.length,4)}">${sel.map(card).join('')}</div></section>`).join('')}
-const card=i=>{const home=st.mode=='home',q=home&&!i.cents?0:st.list[i.id],gone=home&&stock[i.id]=='out';return`<article><h4>${i.n}</h4><p>${i.u}</p>${i.size?`<p class="size">${i.size}</p>`:''}${i.mw?'<p class="mw"><svg width="24" height="18" viewBox="0 0 24 18" aria-hidden="true"><rect x="1" y="1" width="22" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 7q2-2.500 4 0t4 0M5 12q2-2.500 4 0t4 0M18 5v8" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>Microwave safe</p>':''}${pic(i)}<div class="buy"><b>${st.mode=='home'?`<strong${i.cents?'':' class="ask"'}>${i.cents?usd(i.cents):'Ask for price'}</strong>`:''}${i.per?i.per+' per pack':st.mode=='trade'?'Ask for pack size':''}${st.mode=='trade'&&i.box?`<br>${i.box.toLocaleString('en-US')} per case`:''}</b>${q?`<div class="step"><button id="less-${i.id}" data-id="${i.id}" data-n="-1" aria-label="One ${unit(1)} fewer, ${i.n}">−</button><span>${q}</span><button id="add-${i.id}" data-id="${i.id}" data-n="1" aria-label="One ${unit(1)} more, ${i.n}">+</button></div>`:gone?'<button class="btn" disabled>Sold out</button>':home&&!i.cents&&WA?`<a class="btn" href="https://wa.me/${WA}?text=${encodeURIComponent('Hello, what is the price of your '+i.n+'?')}" target="_blank" rel="noopener" aria-label="Ask for the price, ${i.n}">Ask us</a>`:`<button class="btn" id="add-${i.id}" data-id="${i.id}" data-n="1" aria-label="Add ${i.n}">Add</button>`}</div></article>`};
+// Items that can't be ordered stay on the page, but never count as part of an order. The inventory decides which
+// ('none': not matched to a product there). `available` in products.js is used only while the inventory can't be reached.
+const off=i=>stock[i.id]?stock[i.id]=='none':i.no;
 // Items without a price can be on a wholesale list, but not on an order.
-const listed=i=>st.list[i.id]&&(st.mode=='trade'||i.cents);
-const sum=()=>items.reduce((t,i)=>t+i.cents*(st.list[i.id]||0),0);
+const listed=i=>st.list[i.id]&&!off(i)&&(st.mode=='trade'||i.cents);
+const card=i=>{const home=st.mode=='home',q=home&&!i.cents?0:st.list[i.id],gone=home&&stock[i.id]=='out';return`<article><h4>${i.n}</h4><p>${i.u}</p>${i.size?`<p class="size">${i.size}</p>`:''}${i.mw?'<p class="mw"><svg width="24" height="18" viewBox="0 0 24 18" aria-hidden="true"><rect x="1" y="1" width="22" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 7q2-2.500 4 0t4 0M5 12q2-2.500 4 0t4 0M18 5v8" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>Microwave safe</p>':''}${pic(i)}<div class="buy">${off(i)?'<b class="off">Not available right now</b>':`<b>${st.mode=='home'?`<strong${i.cents?'':' class="ask"'}>${i.cents?usd(i.cents):'Ask for price'}</strong>`:''}${i.per?i.per+' per pack':st.mode=='trade'?'Ask for pack size':''}${st.mode=='trade'&&i.box?`<br>${i.box.toLocaleString('en-US')} per case`:''}</b>${q?`<div class="step"><button id="less-${i.id}" data-id="${i.id}" data-n="-1" aria-label="One ${unit(1)} fewer, ${i.n}">−</button><span>${q}</span><button id="add-${i.id}" data-id="${i.id}" data-n="1" aria-label="One ${unit(1)} more, ${i.n}">+</button></div>`:gone?'<button class="btn" disabled>Sold out</button>':home&&!i.cents&&WA?`<a class="btn" href="https://wa.me/${WA}?text=${encodeURIComponent('Hello, what is the price of your '+i.n+'?')}" target="_blank" rel="noopener" aria-label="Ask for the price, ${i.n}">Ask us</a>`:`<button class="btn" id="add-${i.id}" data-id="${i.id}" data-n="1" aria-label="Add ${i.n}">Add</button>`}`}</div></article>`};
+const sum=()=>items.reduce((t,i)=>t+i.cents*(listed(i)?st.list[i.id]:0),0);
 const ask=()=>items.some(i=>listed(i)&&!i.cents);
 function list(){
  const on=items.filter(listed);
- $('list').innerHTML=on.length?on.map(i=>`<div><span>${i.n}</span><input type="number" min="1" max="9999" id="q-${i.id}" data-id="${i.id}" value="${st.list[i.id]}" aria-label="Number of ${unit(2)}, ${i.n}">${unit(st.list[i.id])}${st.mode=='home'?`<b>${i.cents?usd(i.cents*st.list[i.id]):'Ask'}</b>`:''}<button type="button" data-x="${i.id}" aria-label="Remove ${i.n}">Remove</button></div>`).join('')+(st.mode=='home'?'':'<p>We’ll reply with a price for this quantity.</p>'):'<p>Nothing added yet. <a href="#range">Pick from the range</a>, or just write to us below.</p>'}
+ const out=items.filter(i=>st.list[i.id]&&off(i)).map(i=>`<div class="off"><span>${i.n} is not available right now, so it’s not included.</span><button type="button" data-x="${i.id}" aria-label="Remove ${i.n}">Remove</button></div>`).join('');
+ $('list').innerHTML=out+(on.length?on.map(i=>`<div><span>${i.n}</span><input type="number" min="1" max="9999" id="q-${i.id}" data-id="${i.id}" value="${st.list[i.id]}" aria-label="Number of ${unit(2)}, ${i.n}">${unit(st.list[i.id])}${st.mode=='home'?`<b>${i.cents?usd(i.cents*st.list[i.id]):'Ask'}</b>`:''}<button type="button" data-x="${i.id}" aria-label="Remove ${i.n}">Remove</button></div>`).join('')+(st.mode=='home'?'':'<p>We’ll reply with a price for this quantity.</p>'):'<p>Nothing added yet. <a href="#range">Pick from the range</a>, or just write to us below.</p>')}
 const WA=SITE.whatsapp&&PHONE?PHONE.replace(/\D/g,''):'';
 const dollars=c=>c%100?usd(c):'$'+(c/100).toLocaleString('en-US');
 const zones=DELIVERY.minimums,far=zones.at(-1).upToMiles;
@@ -104,8 +108,10 @@ const wants=()=>Object.fromEntries(items.filter(listed).map(i=>[i.id,st.list[i.i
 // Asks the inventory what is left. If it can't be reached, nothing is marked sold out and the order itself is checked later.
 let timer,turn=0,asked='';
 function look(){
- if(st.mode!='home'||JSON.stringify(wants())==asked)return;clearTimeout(timer);
- timer=setTimeout(async()=>{const list=wants(),mine=++turn;try{const r=await post('/api/stock',{list});if(mine!=turn||r.status!=200)return;asked=JSON.stringify(list);const old=JSON.stringify(stock);stock=r.body.stock;if(JSON.stringify(stock)!=old){const at=document.activeElement?.id;grid();msg();if(at&&document.activeElement?.id!=at)$(at)?.focus()}}catch{}},350)}
+ if(JSON.stringify(wants())==asked)return;clearTimeout(timer);
+ timer=setTimeout(async()=>{const want=wants(),mine=++turn;try{const r=await post('/api/stock',{list:want});if(mine!=turn||r.status!=200)return;asked=JSON.stringify(want);const old=JSON.stringify(stock),was=items.map(off).join();stock=r.body.stock;if(JSON.stringify(stock)!=old){const at=document.activeElement?.id;grid();if(items.map(off).join()!=was)list();msg();if(at&&document.activeElement?.id!=at)$(at)?.focus()}}catch{}},350)}
+// Coming back to an open page asks again, so it doesn't keep showing old stock.
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){asked='';look()}});
 function done(){
  const p=placed,z=p?.zelle;$('done').hidden=!p;document.querySelector('#order .split').hidden=!!p;document.querySelector('#order [data-rules]').hidden=!!p;$('order').querySelector('h2').textContent=p?p.payable?'Thank you. Your order is saved.':'Thank you. We have your request.':'Your order';if(!p)return;
  const help=WA?`<a href="https://wa.me/${WA}?text=${encodeURIComponent(`Hello, I have a question about ${p.number}.`)}" target="_blank" rel="noopener">Message us on WhatsApp</a>`:'';
@@ -120,7 +126,7 @@ $('send').onclick=async()=>{
  if(same!=sent){sent=same;key=crypto.randomUUID()}
  busy=true;msg();let r;try{r=await post('/api/order',{...order,key})}catch{r={status:0}}busy=false;
  if(r.status==200){placed={...r.body,at:Date.now()};st.list={};key=null;sent='';asked='';all();done();$('order').scrollIntoView();$('done').focus({preventScroll:true})}
- else if(r.body?.error=='stock'){stock={...stock,...r.body.stock};asked='';grid();msg()}
+ else if(r.body?.error=='stock'){stock={...stock,...r.body.stock};asked='';all();$('list').scrollIntoView({block:'center'})}
  else{down=true;msg();$('oops').scrollIntoView({block:'center'})}};
 for(const f of['name','contact','place'])$(f).addEventListener('input',()=>$(f).setCustomValidity(''));
 for(const g of['mode','kind'])$(g).onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(v){st[g]=v;all()}};

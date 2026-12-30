@@ -138,3 +138,4 @@ nav{flex:none}.logo svg{flex:none}#menu,button,a{-webkit-tap-highlight-color:tra
 .feats h3{font-size:24px}.feats p{margin-top:6px;color:var(--soft)}
 @media(max-width:1000px){.feats{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.feats h3{font-size:20px}.feats p{font-size:16px}.feats svg{width:52px;height:52px;margin-bottom:12px}}
+.buy .off{font-weight:600}#list .off span{font-weight:600}

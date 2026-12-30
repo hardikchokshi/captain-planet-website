@@ -1,5 +1,5 @@
 // The shop's server side: /api/stock and /api/order. Every other address is a plain file.
-// ORDERS is a private link to the inventory app. It answers with stock words ('ok', 'short', 'out', 'ask'), never counts.
+// ORDERS is a private link to the inventory app. It answers with stock words ('ok', 'short', 'out', 'none', 'ask'), never counts.
 // Prices, tax and delivery rules are worked out here from products.js. Nothing the browser says about money is used.
 import catalog from './products.js';
 import deliveryCheck from './delivery.js';
