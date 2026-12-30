@@ -20,8 +20,10 @@ Open `index.html` in a browser to preview it.
 - [ ] Confirm the thali plate width; the manufacturer's sources disagree, so it is hidden
 - [ ] Measure the clamshells, which come from a different maker than the plates and bowls, and confirm they are microwave safe and PFAS-free
 - [x] Ripple cups are paper, per the supplier catalog
-- [ ] If a custom domain is added, update the web addresses in the `<head>` of `index.html`
+- [x] Use captainplanetllc.com in the page tags, `404.html`, `robots.txt` and `sitemap.xml`
 
-## Hosting on GitHub Pages
+## Hosting
 
-Settings > Pages > Deploy from a branch > `main`, `/ (root)`. A private repository needs a paid GitHub plan for this; a public one is free.
+Cloudflare publishes the top folder of `main` at https://captainplanetllc.com as the Worker `captainplanetllc`, with no build step. Settings are in `wrangler.jsonc`, and `.assetsignore` lists files that stay off the public site. The domain is registered at Porkbun; its DNS records are in Cloudflare.
+
+Keep GitHub Pages turned on for now: a short script at the top of `index.html` sends visitors from the old GitHub Pages address to the new one.
